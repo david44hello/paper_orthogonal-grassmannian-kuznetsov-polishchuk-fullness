@@ -1,0 +1,1000 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Kuznetsov--Polishchuk's (2016) Conjectures Hold for All Non-Maximal Orthogonal Grassmannians},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\frenchspacing
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\theoremstyle{definition}
+\newcommand{\stmtname}{}
+\newtheorem*{stmtplain}{\stmtname}
+\newenvironment{stmt}[1]{\renewcommand{\stmtname}{#1}\begin{stmtplain}}{\end{stmtplain}}
+
+\title[Kuznetsov--Polishchuk collections on orthogonal Grassmannians]{Kuznetsov--Polishchuk's (2016) Conjectures Hold for All Non-Maximal Orthogonal Grassmannians}
+\author{Dave Goel}
+\subjclass[2020]{Primary 14F08; Secondary 14M15, 14M17, 18G80}
+\keywords{derived categories, exceptional collections, orthogonal Grassmannians, Kuznetsov--Polishchuk conjectures, Borel--Bott--Weil theorem, Clifford filtrations, spinor bundles}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let \(V\) be a finite-dimensional vector space equipped with a non-degenerate symmetric bilinear form over an algebraically closed field \(\Bbbk\) of characteristic zero, and let \(X = \mathrm{OGr}(k, V)\) be a non-maximal orthogonal Grassmannian (\(1 \le k \le n - 1\) for \(\dim V = 2n + 1\), type \(B_n\); \(1 \le k \le n - 2\) for \(\dim V = 2n\), type \(D_n\)). We prove that the Kuznetsov--Polishchuk exceptional collection in the bounded derived category \(D^b(\mathrm{OGr}(k, V))\) is \textbf{pure} (every exceptional object is a \(\mathrm{Spin}(V)\)-equivariant vector bundle, and every block is strong) and \textbf{full}. Together with Kuznetsov--Polishchuk's verification for maximal isotropic Grassmannians and Guseva--Novikov's recent theorem for symplectic Grassmannians, purity completely resolves Conjecture 1.9 of Kuznetsov--Polishchuk (2016) for all classical simple algebraic groups and all maximal parabolic subgroups, while fullness resolves Conjecture 1.6 of Kuznetsov--Polishchuk (2016) for every non-maximal orthogonal Grassmannian of types \(B_n\) and \(D_n\) and yields full exceptional collections of equivariant vector bundles on all partial orthogonal flag varieties whose maximal isotropic dimension satisfies the same bound.
+
+Whereas the symplectic secondary staircase complexes of Novikov and Guseva--Novikov provably do not exist on \(\mathrm{OGr}(2, V)\) (the required \(P_2\)-equivariant differentials vanish because the invariant bilinear form lies in \(S^2 V^\vee\) rather than \(\Lambda^2 V^\vee\)), we overcome this obstruction via three interlocking orthogonal mechanisms: (1) an explicit Fourier--Mukai vector-bundle realization of dual exceptional objects with uniform type \(B_n/D_n\) chirality duality and strictly positive Borel--Bott--Weil purity margin; (2) an orthogonal Clifford-staircase filtration on \(\mathrm{OFl}(m, m+1; V) \to \mathrm{OGr}(m, V)\) derived from Kuznetsov's single-parity Clifford filtrations, which skips the unique leaking cohomology term by parity and handles all matched-parity blocks; and (3) an interlocking Koszul--Clifford triangulated elimination combining the exact Koszul complexes \(E_b^\bullet\) of \(0 \to \mathcal{U}_2 \to \mathcal{Q}_{N-2}^\vee \to \mathcal{S}_{N-4} \to 0\) on \(\mathrm{OGr}(2, V)\) pushed forward along \(\mathrm{OFl}(2, k; V)\) with the single-parity Clifford filtrations on \(\mathrm{OFl}(1, k; V)\), governed by an explicit strictly decreasing Lyapunov functional \(L(\beta, j) = \sum_{i=1}^t 2(t+1-i)\beta_i - \max(0, t+1-j)^2\). Elementary steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Selected proof steps are verified in Lean 4; the geometric statements of Theorems 1.1 and 1.2 and Corollary 1.3 remain outside the formalization. We checked the proofs with lake comparator using nanoda 0.4.32. We prove in Lean 4 the purity margin (3.4), block weight inclusions, selected weight calculations in Sections 3--5, the invariant-form step of Proposition 5.1 and the Lyapunov decrease in Theorem 5.6. The abstract elimination in Theorem 5.6, the induction on generators in Section 6 and the final categorical step of Theorem 1.2 use explicit hypotheses drawn from the geometric arguments. Lean source: \url{https://github.com/david44hello/paper_orthogonal-grassmannian-kuznetsov-polishchuk-fullness/tree/v1/lean}}
+
+\section{\texorpdfstring{Introduction}{Introduction}}
+
+\subsection{\texorpdfstring{Background and Motivation}{Background and Motivation}}
+
+Let \(G\) be a simply connected semisimple algebraic group over an algebraically closed field \(\Bbbk\) of characteristic zero, and let \(P \subset G\) be a parabolic subgroup. A central conjecture in the study of derived categories of rational homogeneous spaces (see \cite[{Conjecture 1.1}]{KP16} and \cite[{Conjectures 1.6 and 1.9}]{KP16}) asserts that the bounded derived category of coherent sheaves \(D^b(G/P)\) admits a full exceptional collection consisting of \(G\)-equivariant vector bundles.
+
+Following Beilinson's full exceptional collection on \(\mathbb{P}^n\) \cite{Bei78} and Kapranov's full exceptional collections on ordinary Grassmannians, flag varieties of type \(A_n\), and smooth quadrics \cite{Kap84,Kap88}, Kuznetsov and Polishchuk \cite{KP16} constructed an explicit semiorthogonal collection of \(G\)-equivariant exceptional objects of maximal possible length \(\mathrm{rk}\,K_0(G/P)\) on \(G/P\) for every classical simple group \(G\) of Dynkin type \(B_n\), \(C_n\), or \(D_n\) and every maximal parabolic subgroup \(P \subset G\). Their construction proceeds by assembling finite \emph{exceptional blocks} \(\mathcal{A}_j \subset D^b(G/P)\) of irreducible \(G\)-equivariant vector bundles and passing to the right dual exceptional collections \(\{\mathcal{E}^\lambda\}\) within the equivariant derived category \(D^b_G(G/P)\). Two fundamental open problems remained from \cite{KP16}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Fullness (\cite[{Conjecture 1.6}]{KP16}):} the Kuznetsov--Polishchuk exceptional collections generate \(D^b(G/P)\).
+\item
+  \textbf{Purity and Strongness (\cite[{Conjecture 1.9}]{KP16}):} every exceptional object \(\mathcal{E}^\lambda\) is a pure vector bundle (concentrated in cohomological degree \(0\)), equivalently (\cite[{Theorem 1.8}]{KP16}) every block \(\mathcal{A}_j\) is strong.
+\end{itemize}
+
+For maximal isotropic Grassmannians (\(B_n/P_n\), \(C_n/P_n\), and \(D_n/P_{n-1} \cong D_n/P_n \cong B_{n-1}/P_{n-1}\)), purity was proved in \cite[{Section 9.3, Theorem 9.4}]{KP16}, and fullness for Lagrangian Grassmannians \(C_n/P_n\) was proved by Fonarev \cite{Fon22}. Very recently, Guseva and Novikov \cite{GN25} proved both purity and fullness of the Kuznetsov--Polishchuk collections for all symplectic Grassmannians \(\mathrm{IGr}(k, 2n) = C_n/P_k\) (\(1 \le k \le n\)), completing type \(C_n\). By contrast, among non-maximal orthogonal Grassmannians of types \(B_n\) and \(D_n\), fullness of the Kuznetsov--Polishchuk collections was previously established only for smooth quadrics \(k = 1\) \cite{Kap88}, while full exceptional collections of a different (Lefschetz) form were constructed for \(\mathrm{OGr}(2, 2n+1)\) \cite{Kuz08}, noted for \(\mathrm{OGr}(2, 2n)\) in \cite[{Example 1.10}]{KS20} (citing a work then in preparation), and constructed for sporadic low-rank spinor varieties (\((B_3, P_3)\), \((B_4, P_4)\), \((D_4, P_3)\), \((D_4, P_4)\), \((D_5, P_4)\), \((D_5, P_5)\), \((D_6, P_5)\), \((D_6, P_6)\); see \cite{Kap88,Kuz06,BFS25}). All higher non-maximal orthogonal Grassmannians \(\mathrm{OGr}(k, 2n+1)\) (\(3 \le k \le n - 1\)) and \(\mathrm{OGr}(k, 2n)\) (\(3 \le k \le n - 2\)), as well as purity and fullness of the Kuznetsov--Polishchuk collections themselves for \(k \ge 2\), remained open over \(\Bbbk\) (over \(\mathbb{Z}\), Samokhin and van der Kallen \cite{SK24} studied full exceptional collections on generalized flag varieties via highest-weight structures on \(\mathrm{Rep}(B)\), where purity with respect to the standard \(t\)-structure and identification with the \cite{KP16} collections remain distinct problems).
+
+\subsection{\texorpdfstring{Main Results}{Main Results}}
+
+Let \(N \ge 5\) be an integer, written uniformly as \(N = 2n + 2e\) with
+\[e = \begin{cases} \tfrac{1}{2} & \text{if } N = 2n + 1 \text{ (type } B_n\text{)}, \\ 0 & \text{if } N = 2n \text{ (type } D_n\text{)}. \end{cases}\]
+Let \(V\) be an \(N\)-dimensional \(\Bbbk\)-vector space with a non-degenerate symmetric bilinear form \(q \in S^2 V^\vee\), let \(G = \mathrm{Spin}(V)\), and let \(X = \mathrm{OGr}(k, V)\) be the orthogonal Grassmannian of \(k\)-dimensional isotropic subspaces of \(V\), where
+\[1 \le k \le n + 2e - 2 = \begin{cases} n - 1 & \text{in type } B_n, \\ n - 2 & \text{in type } D_n. \end{cases}\]
+Recall from \cite[{Theorem 9.1}]{KP16} that the Kuznetsov--Polishchuk semiorthogonal collection on \(D^b(\mathrm{OGr}(k, V))\) consists of the blocks
+\[\mathcal{A} \;=\; \big\langle \mathcal{A}_0,\; \mathcal{A}_{1/2},\; \mathcal{A}_1,\; \mathcal{A}_{3/2},\; \dots,\; \mathcal{A}_{k-1},\; \mathcal{A}_{k-1/2},\; \mathcal{A}_k,\; \mathcal{A}_{k+1},\; \dots,\; \mathcal{A}_{N - k - 2} \big\rangle,\]
+where \(\mathcal{A}_t\) (\(0 \le t \le k-1\)) and \(\mathcal{A}_{t+1/2}\) (\(0 \le t \le k-1\)) are generated by exceptional collections \(\{\mathcal{E}^{\lambda;\mu}_t\}\) and \(\{\mathcal{E}^{\alpha;\mu}_{t+1/2}\}\) of \(G\)-equivariant objects, and \(\mathcal{A}_t\) (\(k \le t \le N - k - 2\)) carry trivial inner orthogonal weights.
+
+\begin{stmt}{Theorem 1.1}[{Purity and Strongness; Complete Resolution of \cite[{Conjecture 1.9}]{KP16}}]
+\emph{Let \(X = \mathrm{OGr}(k, V)\) with \(N = 2n + 2e\) and \(1 \le k \le n + 2e - 2\). Then every exceptional object \(\mathcal{E}^{\lambda; \mu}_t\) (\(0 \le t \le N - k - 2\)) and \(\mathcal{E}^{\alpha; \mu}_{t+1/2}\) (\(0 \le t \le k - 1\)) in the Kuznetsov--Polishchuk collection on \(D^b(X)\) is a pure \(\mathrm{Spin}(V)\)-equivariant vector bundle, and every block \(\mathcal{A}_t, \mathcal{A}_{t+1/2}\) is strong. Moreover, for \(1 \le t \le k - 1\) the dual bundles admit the explicit Fourier--Mukai realizations of Theorem 3.2.}
+
+\emph{Combined with \cite[{Sections 9.2--9.3, Theorem 9.4}]{KP16} (all maximal isotropic Grassmannians, including \(D_n/P_{n-1} \cong D_n/P_n \cong B_{n-1}/P_{n-1}\)) and \cite[{Theorem 1.2}]{GN25} (all symplectic Grassmannians), this completely proves \cite[{Conjecture 1.9}]{KP16} for all classical simple algebraic groups of types \(B_n, C_n, D_n\) and all maximal parabolic subgroups.}
+\end{stmt}
+
+\begin{stmt}{Theorem 1.2}[{Fullness; Resolution of \cite[{Conjecture 1.6}]{KP16} for All Non-Maximal Orthogonal Grassmannians}]
+\emph{Let \(X = \mathrm{OGr}(k, V)\) with \(N = 2n + 2e\) and \(1 \le k \le n + 2e - 2\). Then the Kuznetsov--Polishchuk exceptional collection is full:}
+\[D^b\big(\mathrm{OGr}(k, V)\big) \;=\; \big\langle \mathcal{A}_0,\; \mathcal{A}_{1/2},\; \mathcal{A}_1,\; \mathcal{A}_{3/2},\; \dots,\; \mathcal{A}_{k-1},\; \mathcal{A}_{k-1/2},\; \mathcal{A}_k,\; \dots,\; \mathcal{A}_{N - k - 2} \big\rangle.\]
+\end{stmt}
+
+Because every object in the collection is \(\mathrm{Spin}(V)\)-equivariant, Samokhin's homogeneous fibration theorem \cite[{Theorem 3.1}]{Sam07} (cf.~\cite[{Corollary 1.3}]{KP16}) immediately upgrades Theorem 1.1 and Theorem 1.2 to fibrations and partial orthogonal flag varieties:
+
+\begin{stmt}{Corollary 1.3}[{Relative Decompositions and Partial Orthogonal Flag Varieties}]
+\emph{Let \(\mathcal{G} \to S\) be a principal \(\mathrm{Spin}(V)\)-bundle over a smooth algebraic variety \(S\), and let \(p: Y = \mathcal{G} \times^{\mathrm{Spin}(V)} \mathrm{OGr}(k, V) \to S\) with \(1 \le k \le n + 2e - 2\). Then \(D^b(Y)\) admits a full semiorthogonal decomposition into \(\mathrm{rk}\,K_0(\mathrm{OGr}(k, V))\) components each equivalent to \(D^b(S)\). In particular, for any sequence \(1 \le k_1 < k_2 < \dots < k_r \le n + 2e - 2\), the partial orthogonal flag variety \(\mathrm{OFl}(k_1, \dots, k_r; V)\) admits a full exceptional collection consisting of \(\mathrm{Spin}(V)\)-equivariant vector bundles.}
+\end{stmt}
+
+\begin{stmt}{Remark 1.4}[{Maximal Orthogonal Grassmannians and \(\mathrm{SO}(V)\)-Torsors}]
+The maximal spinor varieties \(B_n/P_n \cong D_{n+1}/P_{n+1} = \mathrm{OGr}_+(n+1, 2n+2)\) have Levi subgroup \(\widetilde{\mathrm{GL}}_n\) (the double cover of \(\mathrm{GL}_n\) inside \(\mathrm{Spin}(2n+1)\)) and \(\widetilde{\mathrm{GL}}_{n+1}\) (inside \(\mathrm{Spin}(2n+2)\)), with no residual orthogonal bundle \(\mathcal{S}_{N-2k}\) in the maximal type-\(D\) presentation; their \cite{KP16} collections therefore have a distinct structure (\cite[{Section 9.2}]{KP16}), and purity for those varieties is already established in \cite[{Theorem 9.4}]{KP16}. Thus Theorem 1.1 completes \cite[{Conjecture 1.9}]{KP16} in full generality across all groups of types \(B_n, C_n, D_n\) and all maximal parabolics, while Theorem 1.2 resolves \cite[{Conjecture 1.6}]{KP16} for all non-maximal orthogonal Grassmannians. Note also that Corollary 1.3 requires a \(\mathrm{Spin}(V)\)-torsor so that the half-integer spinor bundles descend to \(Y\): for a general \(\mathrm{SO}(V)\)-torsor, the obstruction to lifting to \(\mathrm{Spin}(V)\) lies in \(H^2(S, \mu_2)\), and its image in the Brauer group \(\mathrm{Br}(S)\) governs the scalar twist on the derived categories of the half-integer blocks (when this image in \(\mathrm{Br}(S)\) is trivial, the scalar twist vanishes and the corresponding base categories are equivalent to \(D^b(S)\), though a non-trivial class in \(H^2(S, \mu_2)\) may still obstruct a global \(\mathrm{Spin}\)-lift); for partial orthogonal flags \(\mathrm{OFl}(k_1, \dots, k_r; V)\), the iterated fibers are ordinary Grassmannians \(\mathrm{Gr}(k_i, \mathcal{U}_{k_{i+1}})\) associated to the \(\mathrm{GL}(\mathcal{U}_{k_{i+1}})\)-frame bundle over \(\mathrm{OGr}(k_r, V)\), where Kapranov's full exceptional collection \cite{Kap88} descends directly.
+\end{stmt}
+
+\subsection{\texorpdfstring{The Orthogonal Obstruction and Overview of the Proof}{The Orthogonal Obstruction and Overview of the Proof}}
+
+It is instructive to explain why the symplectic fullness proof of \cite{GN25} cannot simply be transposed to orthogonal Grassmannians, and what new geometry resolves the obstruction:
+
+\begin{enumerate}
+\item
+  \textbf{Failure of secondary staircase complexes on \(\mathrm{OGr}(2, V)\) (Proposition 5.1).} In the symplectic case \cite{Nov24,GN25}, unmatched-parity blocks are absorbed using secondary staircase complexes \(H_2^{(2n-2, b)}\) on \(\mathrm{IGr}(2, 2n)\) whose duals take the form \(K_2^{(0, -b)} \to K_2^{(1, 1-b)} \to \dots \to K_2^{(b, 0)}\), pushed forward along \(\mathrm{IFl}(2, k; 2n)\). We prove explicitly in Proposition 5.1 that \textbf{no such \(G\)-equivariant complex with the required non-zero differentials exists on \(\mathrm{OGr}(2, V)\)}: already for \(b = 2\), \(\mathrm{Hom}_{G}(K_2^{(1,-1)}, K_2^{(2,0)}) = 0\) on \(\mathrm{OGr}(2, V)\), forbidding any non-zero final differential and hence preventing transplantation of the symplectic family with its required cohomology. Conceptually, the Koszul contraction on \(K_2^{(j, j-b)}\) produces a defect proportional to \(\sum_{i=1}^2 u^i \wedge v^i \in \Lambda^2 V^\vee\), which is corrected by the global invariant symplectic form \(\omega \in \Lambda^2 V^\vee\) in type \(C_n\), but has no invariant counterpart in type \(B_n/D_n\) where \(q \in S^2 V^\vee\).
+\item
+  \textbf{Pillar 1 --- Uniform Orthogonal Purity with Type \(D_n\) Chirality Cancellation (Section 3).} Extending the Fourier--Mukai framework of \cite[{\S{}4.2}]{GN25} to both integer blocks \(\mathcal{B}_t\) and half-integer spinor blocks \(\mathcal{B}_{t+1/2}\), we prove that writing the kernel pullback with the canonical dual \((\mathcal{U}^{(0^{k-t}; ((a_t)^t, \mu))})^\vee\) (resp. \((\mathcal{U}^{((1/2)^{k-t}; ((a_{t+1/2})^t, \mu))})^\vee\)) simultaneously accommodates both type \(B_n\) and type \(D_n\): the type-\(D\) chirality sign flip from negating \(t\) coordinates cancels the duality sign flip in \(\mathrm{Spin}(2(n-k+t))\) identically via \((-1)^t (-1)^{n-k+t} = (-1)^{n-k}\). Furthermore, the orthogonal BBW purity margin \(2a + N - 2k - w\) is strictly positive (\(\ge 1\)) on every small block and every matched-parity big block.
+\item
+  \textbf{Pillar 2 --- The Orthogonal Clifford-Staircase Filtration (Section 4).} Replacing the symplectic staircase complexes on \(\mathrm{IGr}(m, 2n)\), we pull back the dualized single-parity Clifford filtration \(\mathcal{M}_{m+1, 0}^\vee(H_{m+1})\) on \(\mathrm{OGr}(m+1, V)\) (Proposition 2.4(2), whose graded pieces are \(\Lambda^r \mathcal{Q}_{N-m-1}\) for \(r \equiv K = N - m - 1 \pmod 2\)) to the quadric bundle \(p: \mathrm{OFl}(m, m+1; V) \to \mathrm{OGr}(m, V)\), tensor with the \(\mathrm{Spin}(V)\)-equivariant bundle \(\mathcal{W}_m(\hat{\mu}) = \mathcal{U}_{\mathrm{OFl}}^{((-\epsilon)^m;\, m/2 - 1;\, \bar{\mu})}\), and push forward via \(R^\bullet p_*(-)\otimes \mathcal{O}(-H_m)\). Three structural properties hold simultaneously (Theorem 4.1):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{Parity skip:} the unique index \(r = K - 1\) whose pushforward would leak above inner weight \(m/2\) has parity opposite to \(K\) and is absent from \(\mathcal{M}_{m+1, 0}^\vee(H_{m+1})\).
+  \item
+    \emph{LHS vanishing:} every spinor summand with weight \(m/2 + 1/2\) is annihilated by orthogonal BBW because \((m/2 - 1/2) + \rho_1 = (m/2 + 1/2) + \rho_2\).
+  \item
+    \emph{Exact Koszul degree control:} every non-endpoint intermediate term has \(\Lambda^q \mathcal{Q}_{N-m}\) with \(q \le N - k - 3\) (when \(\mu_1 = m/2\)), or \(q \le N - k - 3\) together with a unique boundary term at \(q = N - k - 2\) (when \(\mu_1 \le m/2 - 1\)).
+    Pushing this filtration forward along \(\mathrm{OFl}(k-t, k; V) \to \mathrm{OGr}(k, V)\) and inducting on total outer diagram size absorbs all matched-parity blocks (\(\mathcal{A}_t(1), \tilde{\mathcal{A}}_{t+1}\) for even \(k - t\); \(\mathcal{A}_{t+1/2}(1)\) for odd \(k - t\), together with \(\tilde{\mathcal{A}}_{t+3/2}\) when \(t \le k - 2\)).
+  \end{itemize}
+\item
+  \textbf{Pillar 3 --- Interlocking Koszul--Clifford Triangulated Elimination (Section 5).} To absorb the unmatched-parity big blocks (\(\tilde{\mathcal{A}}_{t+3/2}\) for even \(k - t\); \(\tilde{\mathcal{A}}_{t+1}\) for odd \(k - t\)) despite the non-existence of \(H_2^{(N-2, b)}\), we exploit two genuinely orthogonal relations on the exact same family of Type-\(A\) pushforward objects \(X(j, \gamma; \mu) = \big(R^\bullet q_{k-1*}(\Sigma^\gamma(\mathcal{U}_k/\mathcal{U}_1) \otimes \Lambda^j \mathcal{Q}_{N-1}^\vee)\big)^\vee \otimes \mathcal{U}^{((t + \tau)^k;\, \mu)}\) (where \(\tau = \mathrm{frac}(T) \in \{0, \frac{1}{2}\}\) matches the integrality of \(\mu\)):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{Koszul complexes on \(\mathrm{OGr}(2, V)\):} the exact sequence \(0 \to \mathcal{U}_2 \to \mathcal{Q}_{N-2}^\vee \to \mathcal{S}_{N-4} \to 0\) produces a \(G\)-equivariant exact Koszul complex \(E_b^\bullet \xrightarrow{\sim} \Lambda^b \mathcal{S}_{N-4}\) for every \(b \ge 0\), whose terms \(E_b^j = \Lambda^j \mathcal{Q}_{N-2}^\vee \otimes S^{b-j} \mathcal{U}_2\) sit in canonical short exact sequences \(0 \to E_b^j \to K_2^{(j, j-b)} \to E_{b-2}^{j-1} \to 0\) on \(\mathrm{Gr}(2, V)\) (Proposition 5.2). Applying \(\Phi_{\bar{\alpha} - 1}\) along \(\mathrm{OFl}(2, k; V)\) sends the cohomology \(\Lambda^b \mathcal{S}_{N-4}\) into \(\mathcal{A}_{t-1}(1)\) (or \(\mathcal{A}_{t-1/2}(1)\)) and decomposes each \(E_b^j\) by exact triangles into objects \(X(j', \gamma; \mu)\) with \(j' = j - r\).
+  \item
+    \emph{Single-parity Clifford filtrations on \(\mathrm{OFl}(1, k; V)\):} pulling back the even- and odd-parity Clifford filtrations from the quadric \(\mathrm{OGr}(1, V) = Q^{N-2}\) (Proposition 2.4) and twisting by \(\Sigma^\gamma(\mathcal{U}_k/\mathcal{U}_1)\) yields pure degree-\(0\) pushforwards on the left-hand side landing in untwisted \(\mathcal{A}_{t+1/2}\) (when \(k - t\) is odd) or \(\mathcal{A}_t(1)\) (when \(k - t\) is even), reducing \(X(t+1, \gamma; \mu)\) and \(X(t+2, \gamma; \mu)\) to \(\{X(j', \gamma; \mu) \mid 1 \le j' \le t,\; j' \equiv j \pmod 2\}\) (Proposition 5.5).
+  \item
+    \emph{Strict Lyapunov elimination:} pairing each \((d, \beta) \in [1, t] \times \mathrm{YD}_t^{w_t}\) with the canonical choice \(\bar{\alpha}(d, \beta) = (\beta_1 + 1, \dots, \beta_{d-1} + 1, \beta_{d+1}, \dots, \beta_t)\) and \(b(d, \beta) = \beta_d + k - 1\) makes every dependency edge strictly decrease the explicit Lyapunov functional
+    \[L(\beta, j) \;=\; \sum_{i=1}^t 2(t + 1 - i)\,\beta_i \;-\; \big(\max(0, t + 1 - j)\big)^2\]
+    by at least \(1\) (Theorem 5.6). This yields an acyclic triangulated-category elimination proving \(X(t + 2, \beta; \mu) \in \mathcal{D}_t^{\mathrm{unm}}\) and hence \(\tilde{\mathcal{A}}_{t+1} \subset \mathcal{D}_t^{\mathrm{unm}}\) (odd \(k - t\)) and \(\tilde{\mathcal{A}}_{t+3/2} \subset \mathcal{D}_t^{\mathrm{unm}}\) (even \(k - t\)).
+  \end{itemize}
+\item
+  \textbf{Interlocking Integer-First Induction (Section 6).} Because the Clifford LHS for odd \(k - t\) uses only untwisted \(\mathcal{A}_{t+1/2} \subset \mathcal{A}\) while Pillar 2 for odd \(k - t\) uses \(\tilde{\mathcal{A}}_{t+1}\), and conversely Pillar 2 for even \(k - t\) uses only \(\tilde{\mathcal{A}}_{t+1/2}\) from step \(t - 1\) while Pillar 3 for even \(k - t\) uses \(\mathcal{A}_t(1)\), at \textbf{every} step \(t\) we always absorb the integer block first and the half-integer block second with zero circularity. At \(t = k - 1\), \(\tilde{\mathcal{A}}_k\) immediately absorbs the entire top tail \(\langle \mathcal{A}_k, \dots, \mathcal{A}_{N-k-2} \rangle(1) \subset \tilde{\mathcal{A}}_k\), yielding \(\mathcal{A}(1) \subset \mathcal{A}\) and hence \(\mathcal{A} = D^b(\mathrm{OGr}(k, V))\).
+\end{enumerate}
+
+\section{\texorpdfstring{Preliminaries and Notation}{Preliminaries and Notation}}
+
+\subsection{\texorpdfstring{Weights, Orthogonal Grassmannians, and Tautological Bundles}{Weights, Orthogonal Grassmannians, and Tautological Bundles}}
+
+Throughout, \(\Bbbk\) is an algebraically closed field of characteristic zero, \(V\) is an \(N\)-dimensional \(\Bbbk\)-vector space (\(N = 2n + 2e\), \(e \in \{1/2, 0\}\), \(N \ge 5\)) with a non-degenerate symmetric bilinear form \(q\), and \(G = \mathrm{Spin}(V)\). We fix a maximal torus \(T \subset G\) with standard orthonormal weight basis \(\varepsilon_1, \dots, \varepsilon_n \in \mathbb{Q}^n\). The weight lattice \(P_G\) consists of all tuples \(\lambda = (\lambda_1, \dots, \lambda_n) \in \mathbb{Z}^n \cup (\frac{1}{2} + \mathbb{Z})^n\); a weight is \(G\)-dominant if
+\[\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_{n-1} \ge \begin{cases} \lambda_n \ge 0 & \text{in type } B_n, \\ |\lambda_n| & \text{in type } D_n. \end{cases}\]
+The Weyl half-sum of positive roots is \(\rho_G = (n - 1 + e,\; n - 2 + e,\; \dots,\; e)\).
+
+For \(1 \le k \le n + 2e - 2\), let \(X = \mathrm{OGr}(k, V) = G/P_k\) be the Grassmannian of \(k\)-dimensional isotropic subspaces of \(V\). The Levi quotient \(L_k\) of \(P_k\) is locally isomorphic to \(\mathrm{GL}_k \times \mathrm{Spin}(N - 2k)\) (precisely, the preimage of \(\mathrm{GL}_k \times \mathrm{SO}(N - 2k)\) in \(\mathrm{Spin}(N)\)). A weight \((\lambda_1, \dots, \lambda_k;\; \mu_1, \dots, \mu_{n-k}) \in P_G\) is \(L_k\)-dominant if \(\lambda_1 \ge \dots \ge \lambda_k\), \(\mu\) is \(\mathrm{Spin}(N - 2k)\)-dominant, and all entries share the same integrality (\(\mathbb{Z}\) or \(\frac{1}{2} + \mathbb{Z}\)). We denote the corresponding irreducible \(G\)-equivariant vector bundle on \(\mathrm{OGr}(k, V)\) by \(\mathcal{U}^{(\lambda; \mu)}\).
+
+On \(\mathrm{OGr}(k, V)\), we denote by \(\mathcal{U}_k \subset V \otimes \mathcal{O}\) the tautological rank-\(k\) isotropic subbundle, by \(\mathcal{Q}_{N-k} := (V \otimes \mathcal{O}) / \mathcal{U}_k\) the tautological quotient bundle of rank \(N - k\), and by \(\mathcal{S}_{N-2k} := \mathcal{U}_k^\perp / \mathcal{U}_k\) the induced orthogonal vector bundle of rank \(N - 2k = 2(n - k + e)\). Note that \(\mathcal{Q}_{N-k}^\vee \cong \mathcal{U}_k^\perp \subset V^\vee \otimes \mathcal{O} \cong V \otimes \mathcal{O}\), yielding the fundamental short exact sequences on \(\mathrm{OGr}(k, V)\):
+\[0 \longrightarrow \mathcal{U}_k \longrightarrow \mathcal{Q}_{N-k}^\vee \longrightarrow \mathcal{S}_{N-2k} \longrightarrow 0, \qquad 0 \longrightarrow \mathcal{S}_{N-2k} \longrightarrow \mathcal{Q}_{N-k} \longrightarrow \mathcal{U}_k^\vee \longrightarrow 0. \tag{2.1}\]
+For every \(1 \le m \le n + 2e - 1\) (including the upper endpoints \(m = n\) in type \(B_n\) and \(m = n - 1\) in type \(D_n\), which appear as target spaces \(\mathrm{OGr}(m+1, V)\) in Proposition 2.4 and Theorem 4.1), we denote by \(\mathcal{O}(H_m) := \det(\mathcal{U}_m^\vee) \cong \det(\mathcal{Q}_{N-m})\) the Pl\"ucker line bundle of weight \((1^m; 0^{n-m})\); it is the ample generator of \(\mathrm{Pic}(\mathrm{OGr}(m, V)) \cong \mathbb{Z}\) for \(m \le n + 2e - 2\), twice the spinor generator on \(\mathrm{OGr}(n, 2n+1)\) (where the residual weight is empty), and the sum of the two spinor line bundles on \(\mathrm{OGr}(n-1, 2n)\) (where the residual Levi factor is \(\mathrm{Spin}(2) \cong \mathbb{G}_m\) with half-integer characters \(\pm\frac{1}{2}\)). On \(X = \mathrm{OGr}(k, V)\) we write \(\mathcal{O}(1) := \mathcal{O}(H_k)\). Under our convention, for \(\lambda \in \mathbb{Z}^k\) dominant and \(\mu\) an integer \(\mathrm{Spin}(N - 2k)\)-dominant weight,
+\[\mathcal{U}^{(\lambda; \mu)} \;=\; \Sigma^\lambda \mathcal{U}_k^\vee \otimes \Sigma_{\mathrm{SO}}^\mu \mathcal{S}_{N-2k},\]
+where \(\Sigma^\lambda\) denotes the ordinary \(\mathrm{GL}_k\) Schur functor (so \(\Sigma^{(m, 0, \dots, 0)} \mathcal{U}_k^\vee = S^m \mathcal{U}_k^\vee\) and \(\Sigma^{(0, \dots, 0, -m)} \mathcal{U}_k^\vee = S^m \mathcal{U}_k\)) and \(\Sigma_{\mathrm{SO}}^\mu \mathcal{S}_{N-2k}\) denotes the irreducible orthogonal vector bundle associated to the \(\mathrm{SO}(N - 2k)\)-representation of highest weight \(\mu\) (including the signed last coordinate in type \(D\), with no appeal to a \(\mathrm{GL}\) Schur functor). When \(\lambda \in (\frac{1}{2} + \mathbb{Z})^k\) and \(\mu\) is half-integer, the spinor bundle(s) on \(\mathrm{OGr}(m, V)\) (\(1 \le m \le n + 2e - 1\)) are \(\mathcal{S}_m^{\mathrm{spin}} = \mathcal{U}^{((1/2)^m;\; (1/2)^{n-m})}\) in type \(B_n\) (with empty residual tuple at \(m = n\)) and \(\mathcal{S}_{m, \pm}^{\mathrm{spin}} = \mathcal{U}^{((1/2)^m;\; (1/2)^{n-m-1}, \pm 1/2)}\) in type \(D_n\) (with single signed residual entry \(\pm\frac{1}{2}\) at \(m = n - 1\)).
+
+For a dominant weight \(\mu = (\mu_1, \dots, \mu_l)\) of \(\mathrm{Spin}(2l + 2e)\), its dual weight is
+\[\mu^* \;=\; \begin{cases} (\mu_1, \dots, \mu_l) & \text{in type } B_l \text{ or type } D_l \text{ with } l \text{ even}, \\ (\mu_1, \dots, \mu_{l-1}, -\mu_l) & \text{in type } D_l \text{ with } l \text{ odd}, \end{cases} \tag{2.2}\]
+so \((\mathcal{U}^{(\lambda; \mu)})^\vee \cong \mathcal{U}^{(-\lambda_k, \dots, -\lambda_1;\; \mu^*)}\). We also introduce the chirality-flip notation
+\[\mu^{\mathrm{flip}} \;=\; \begin{cases} \mu & \text{in type } B_l, \\ (\mu_1, \dots, \mu_{l-1}, -\mu_l) & \text{in type } D_l. \end{cases} \tag{2.3}\]
+Note that \(\mu^{\mathrm{flip}} = \mu^*\) in type \(B_l\) and in type \(D_l\) for odd \(l\), while in type \(D_l\) for even \(l\) it switches the two chiralities.
+
+For integers \(h \ge 0\) and \(w \ge 0\), we denote by \(\mathrm{YD}_h^w\) the set of Young diagrams \(\lambda = (\lambda_1 \ge \dots \ge \lambda_h \ge 0)\) with at most \(h\) rows and width \(\lambda_1 \le w\) (with \(\mathrm{YD}_0^w = \{\emptyset\}\)). For a rational half-integer or integer \(a \ge 0\), we denote by \(\mathrm{YD}_{l}^{\mathrm{Spin}, a}\) the set of \(\mathrm{Spin}(2l + 2e)\)-dominant weights \(\mu\) of the same integrality as \(a\) satisfying \(|\mu_1| \le a\) (noting that \(\mu_1 \ge 0\) whenever \(l \ge 2\) or \(e = \frac{1}{2}\), while for \(l = 1\), \(e = 0\) the group \(\mathrm{Spin}(2) \cong \mathbb{G}_m\) allows \(\mu_1 \in [-a, a]\); for \(a < 0\), \(\mathrm{YD}_l^{\mathrm{Spin}, a} = \emptyset\)).
+
+\subsection{\texorpdfstring{Borel--Bott--Weil Theorems and Branching Rules}{Borel--Bott--Weil Theorems and Branching Rules}}
+
+We record the standard relative Borel--Bott--Weil theorems \cite{Bot57,Wey03} for the two fibrations we use repeatedly.
+
+\begin{stmt}{Theorem 2.1}[{\(\mathrm{GL}_k\) Borel--Bott--Weil on relative Grassmannians and orthogonal flags}]
+\leavevmode
+
+\begin{enumerate}
+\item
+  \emph{(Ordinary relative Grassmannian.) Let \(\pi: \mathrm{Fl}(m, k; V) \to \mathrm{Gr}(k, V)\) be the relative Grassmannian \(\mathrm{Gr}(m, \mathcal{U}_k)\) (parameterizing \(m\)-dimensional subbundles \(\mathcal{U}_m \subset \mathcal{U}_k\)). Under \(0 \to (\mathcal{U}_k/\mathcal{U}_m)^\vee \to \mathcal{U}_k^\vee \to \mathcal{U}_m^\vee \to 0\), an integral relative dominant weight \(\gamma = (\gamma^{(1)}; \gamma^{(2)}) \in \mathbb{Z}^m \times \mathbb{Z}^{k-m}\) corresponds to \(\Sigma^{\gamma^{(1)}} \mathcal{U}_m^\vee \otimes \Sigma^{\gamma^{(2)}} (\mathcal{U}_k/\mathcal{U}_m)^\vee\). Let \(\eta := \gamma + \rho_{\mathrm{GL}_k}\) with \(\rho_{\mathrm{GL}_k} = (k-1, k-2, \dots, 0)\).}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{If \(\eta\) has two equal entries, then \(R^\bullet \pi_*(\Sigma^{\gamma^{(1)}} \mathcal{U}_m^\vee \otimes \Sigma^{\gamma^{(2)}} (\mathcal{U}_k/\mathcal{U}_m)^\vee) = 0\).}
+  \item
+    \emph{If all entries of \(\eta\) are distinct, let \(w \in S_k\) be the unique permutation such that \(w(\eta)\) is strictly decreasing, of inversion length \(\ell(w)\). Then}
+    \[R^\bullet \pi_*\big(\Sigma^{\gamma^{(1)}} \mathcal{U}_m^\vee \otimes \Sigma^{\gamma^{(2)}} (\mathcal{U}_k/\mathcal{U}_m)^\vee\big) \;\cong\; \Sigma^{w(\eta) - \rho_{\mathrm{GL}_k}} \mathcal{U}_k^\vee[-\ell(w)].\]
+  \end{itemize}
+\item
+  \emph{(Relative Levi version on orthogonal flags.) Let \(q_t: \mathrm{OFl}(m, k; V) \to \mathrm{OGr}(k, V)\) (\(t = k - m\)) be the relative Grassmannian \(\mathrm{Gr}(m, \mathcal{U}_k)\) over \(\mathrm{OGr}(k, V)\), and let \(\mathcal{U}_{\mathrm{OFl}}^{(\gamma^{(1)};\, \gamma^{(2)};\, \nu)}\) be an irreducible \(\mathrm{Spin}(V)\)-equivariant vector bundle whose full weight \((\gamma^{(1)}; \gamma^{(2)}; \nu) \in P_G\) lies in a single coset \(\mathbb{Z}^n\) or \((\frac{1}{2} + \mathbb{Z})^n\). Set \(\gamma := (\gamma^{(1)}; \gamma^{(2)})\) and \(\eta := \gamma + \rho_{\mathrm{GL}_k}\). Then \(R^\bullet q_{t*}\big(\mathcal{U}_{\mathrm{OFl}}^{(\gamma^{(1)};\, \gamma^{(2)};\, \nu)}\big) = 0\) if \(\eta\) has two equal entries, and otherwise}
+  \[R^\bullet q_{t*}\big(\mathcal{U}_{\mathrm{OFl}}^{(\gamma^{(1)};\, \gamma^{(2)};\, \nu)}\big) \;\cong\; \mathcal{U}_{\mathrm{OGr}(k)}^{\big(w(\eta) - \rho_{\mathrm{GL}_k};\; \nu\big)}[-\ell(w)].\]
+  \emph{(For half-integer weights, subtracting the common shift \(\frac{1}{2}\) on the first \(k\) coordinates reduces the fiber calculation inside the covering product \(\widetilde{\mathrm{GL}}_k \times \mathrm{Spin}(N - 2k)\) of the Levi to the integral rule (1), and restoring the half-shift recovers the honest \(\mathrm{Spin}(V)\)-equivariant bundle on \(\mathrm{OGr}(k, V)\) without invoking any square-root line bundle on \(\mathrm{Gr}(k, V)\).)}
+\end{enumerate}
+\end{stmt}
+
+\begin{stmt}{Theorem 2.2}[{Orthogonal Borel--Bott--Weil on relative \(\mathrm{OGr}(t, 2l + 2e)\)}]
+\emph{Let \(p_t: \mathrm{OFl}(m, m+t; V) \to \mathrm{OGr}(m, V)\) be the relative orthogonal Grassmannian \(\mathrm{OGr}(t, \mathcal{S}_{N - 2m})\), where \(N - 2m = 2l + 2e\) (\(l = n - m\)). Let \(\mathcal{U}_{\mathrm{OFl}}^{(\lambda;\, \gamma;\, \nu)}\) be an irreducible \(\mathrm{Spin}(V)\)-equivariant bundle on \(\mathrm{OFl}(m, m+t; V)\) whose full weight \((\lambda; \gamma; \nu) \in P_G\) lies in a single coset \(\mathbb{Z}^n\) or \((\frac{1}{2} + \mathbb{Z})^n\) (with \(\lambda\) of length \(m\), \(\gamma\) of length \(t\), and \(\nu\) of length \(l - t\)). Set \(\zeta := (\gamma; \nu)\) of length \(l\) and \(\tilde{\zeta} := \zeta + \rho_{\mathrm{Spin}(2l+2e)}\), where \(\rho_{\mathrm{Spin}(2l+2e)} = (l - 1 + e, l - 2 + e, \dots, e)\).}
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{If two entries of \(\tilde{\zeta}\) have the same absolute value, or if \(e = \frac{1}{2}\) (type \(B_l\)) and some entry of \(\tilde{\zeta}\) is \(0\), then \(R^\bullet p_{t*}\big(\mathcal{U}_{\mathrm{OFl}}^{(\lambda;\, \gamma;\, \nu)}\big) = 0\).}
+\item
+  \emph{Otherwise, let \(\sigma\) be the unique element of the Weyl group \(W(\mathrm{Spin}(2l+2e))\) (permutations and arbitrary sign changes in type \(B_l\); permutations and even numbers of sign changes in type \(D_l\)) such that \(\sigma(\tilde{\zeta})\) is strictly decreasing in the standard dominant chamber (all entries \(> 0\) in type \(B_l\); first \(l - 1\) entries \(> |\text{last entry}|\) in type \(D_l\)). Then}
+  \[R^\bullet p_{t*}\big(\mathcal{U}_{\mathrm{OFl}}^{(\lambda;\, \gamma;\, \nu)}\big) \;\cong\; \mathcal{U}_{\mathrm{OGr}(m)}^{\big(\lambda;\; \sigma(\tilde{\zeta}) - \rho_{\mathrm{Spin}(2l+2e)}\big)}[-\ell(\sigma)].\]
+  \emph{In particular, when \(t = 1\) (quadric bundle \(p: \mathrm{OFl}(m, m+1; V) \to \mathrm{OGr}(m, V)\)) and \(\tilde{\zeta}_1 = -\tilde{\zeta}_1' < 0\) is strictly larger in absolute value than all remaining entries of \(\tilde{\zeta}\), \(\sigma\) negates the first coordinate alone in type \(B_l\) (length \(2l - 1\)) and negates the first and last coordinates simultaneously in type \(D_l\) (\(l \ge 2\), length \(2l - 2\)), producing \((\tilde{\zeta}_1' - \rho_1, \nu)^{\mathrm{flip}}\) in both types.}
+\end{itemize}
+\end{stmt}
+
+We record the standard orthogonal parabolic branching bound (the orthogonal counterpart of \cite[{Lemma 2.7}]{GN25}):
+
+\begin{stmt}{Lemma 2.3}[{Orthogonal Branching Bound}]
+\emph{On \(\mathrm{OFl}(m, k; V)\) (with \(t = k - m\)), the orthogonal bundle \(p_t^* \mathcal{S}_{N - 2m}\) has a \(3\)-step \(G\)-equivariant filtration with associated graded pieces \(\mathcal{U}_k/\mathcal{U}_m\), \(\mathcal{S}_{N - 2k}\), and \((\mathcal{U}_k/\mathcal{U}_m)^\vee\). Consequently:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{For any \(\mathrm{Spin}(N - 2m)\)-dominant weight \(\nu \in \mathrm{YD}_{n-m}^{\mathrm{Spin}, a}\), the pullback \(p_t^* \mathcal{U}^{(\epsilon^m;\, \nu)}\) (where \(\epsilon \in \{0, \frac{1}{2}\}\) has the same integrality as \(a\)) admits a finite \(G\)-equivariant filtration whose irreducible subquotients are \(\mathcal{U}_{\mathrm{OFl}}^{(\epsilon^m;\, \delta;\, \eta)}\) with \(-a \le \delta_t \le \dots \le \delta_1 \le a\), \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\), and \(\delta, \eta\) having the same integrality as \(a\).}
+\item
+  \emph{For the special weight \(\nu = ((a)^t, \mu)^*\) with \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\), the unique irreducible subquotient with minimal \(\mathrm{GL}_t\)-weight \(\delta = (-a, \dots, -a)\) occurs with multiplicity \(1\) and carries the exact \(\mathrm{Spin}(N - 2k)\)-weight \(\eta = \mu^*\) (in both types \(B_n\) and \(D_n\)).}
+\item
+  \emph{For \(r \ge 0\), \(p_t^*(\Lambda^r \mathcal{S}_{N-2m})\) has a finite filtration with graded pieces \(\Lambda^{p_1}(\mathcal{U}_k/\mathcal{U}_m) \otimes \Lambda^{p_2}(\mathcal{U}_k/\mathcal{U}_m)^\vee \otimes \Lambda^s \mathcal{S}_{N-2k}\) (\(p_1 + p_2 + s = r\)). In particular, tensoring \(\mathcal{U}^{(\gamma;\, \eta)}\) (\(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\)) with \(\Lambda^s \mathcal{S}_{N-2k}\) yields irreducible summands exclusively with inner weight in \(\mathrm{YD}_{n-k}^{\mathrm{Spin}, a + 1}\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+The \(3\)-step filtration \(0 \subset \mathcal{U}_k/\mathcal{U}_m \subset (\mathcal{U}_k/\mathcal{U}_m)^\perp \subset p_t^* \mathcal{S}_{N-2m}\) is immediate from the isotropic subbundle \(\mathcal{U}_k/\mathcal{U}_m \subset p_t^* \mathcal{S}_{N-2m}\), and gives (3) directly by taking \(\Lambda^r\) and applying the standard orthogonal Pieri rule (adding/subtracting at most \(1\) in each coordinate of \(\eta\)). For (1), every weight of the irreducible \(\mathrm{Spin}(N - 2m)\)-representation \(V^\nu\) lies in the convex hull of the Weyl orbit \(W(\mathrm{Spin}(N - 2m)) \cdot \nu\), so every coordinate lies in \([-a, a]\); restricting to the parabolic \(P_{m, k} \cap L_m\) and passing to its Levi quotient (covered by \(\widetilde{\mathrm{GL}}_t \times \mathrm{Spin}(N - 2k)\)) yields irreducible constituents whose highest weights \((\delta; \eta)\) satisfy \(-a \le \delta_t \le \dots \le \delta_1 \le a\) and \(|\eta_j| \le a\). For (2), let \(w_0^{(l)}\) be the longest element of \(W(\mathrm{Spin}(2l + 2e))\) (\(l = n - k + t\)); it negates all \(l\) coordinates in type \(B_l\) and in type \(D_l\) for even \(l\), and negates the first \(l - 1\) coordinates while fixing the last in type \(D_l\) for odd \(l\). The minimal \(\mathrm{GL}_t\)-weight \((-a, \dots, -a)\) in \(V^{\nu}\) is achieved on the face of the weight polytope obtained from the lowest weight \(w_0^{(l)}(\nu) = -\nu^* = -((a)^t, \mu)\) by applying \(\mathrm{Spin}(N - 2k)\)-raising operators; hence this extremal face is the irreducible \(\mathrm{Spin}(N - 2k)\)-representation with lowest weight \(-\mu\), whose highest weight is \(-w_0^{(n-k)}(\mu) = \mu^*\) (equivalently, the type-\(D\) chirality sign flip from negating \(t\) coordinates cancels the duality sign flip via \((-1)^t (-1)^{n - k + t} = (-1)^{n - k}\)), occurring with multiplicity \(1\).
+\end{proof}
+
+\subsection{\texorpdfstring{Single-Parity Clifford Filtrations}{Single-Parity Clifford Filtrations}}
+
+A cornerstone of orthogonal geometry absent in type \(C_n\) is the single-parity Clifford filtration on orthogonal Grassmannians, established for even exterior powers in \cite[{Lemma 6.2 and Proposition 6.7}]{Kuz08}. Denote by \(S_V\) the spinor representation of \(\mathrm{Spin}(V)\) in type \(B_n\) (dimension \(2^n\)), and by \(S_{V, +}, S_{V, -}\) the two half-spinor representations in type \(D_n\) (each of dimension \(2^{n-1}\)). To keep notation uniform across \cite{Kuz08} and our weight conventions, we fix the chirality dictionary in type \(D_n\) (\(N = 2n\)): under a maximal isotropic splitting \(V = E_1 \oplus E_2\), \cite[{\S{}6}]{Kuz08} labels \(S_{V, \epsilon} = \Lambda^\epsilon E_1\) (\(\epsilon \in \{+, -\}\)) and \(\mathcal{S}_{m, \epsilon}^{\mathrm{spin}}\) on \(\mathrm{OGr}(m, V)\) via the degree-zero quotient of \cite[{Proposition 6.3}]{Kuz08} (matching the parity of \(\Lambda^\bullet(E_1/\mathcal{U}_m)\)). In our highest-weight convention, \(\mathcal{S}_{m, \epsilon}^{\mathrm{spin}} = \mathcal{U}^{((1/2)^m;\, (1/2)^{n-m-1}, \epsilon/2)}\); directly from the longest-element duality formula (2.2) for \(\mathrm{Spin}(2(n-m))\) and the outer dual shift \(-H_m\), we have
+\[\big(\mathcal{S}_{m, \epsilon}^{\mathrm{spin}}\big)^\vee \;\cong\; \mathcal{S}_{m, (-1)^{n-m}\epsilon}^{\mathrm{spin}}(-H_m) \qquad \text{and} \qquad (S_{V, \epsilon})^\vee \;\cong\; S_{V, (-1)^n \epsilon}.\]
+(We note that \cite[{Proposition 6.6, p. 18}]{Kuz08} is printed with the ambient exponent \((-1)^{m_{\mathrm{Kuz}}}\) where \(m_{\mathrm{Kuz}} = \lfloor \dim V / 2 \rfloor = n\), whereas for residual spinor bundles the correct dualization exponent is \((-1)^{m_{\mathrm{Kuz}} - m} = (-1)^{n - m}\)---for instance, on \(Q^4 = \mathrm{OGr}(1, 6) \cong \mathrm{Gr}(2, 4)\), \(n = 3\) and \(m = 1\), where the rank-\(2\) spinor bundle \(\mathcal{U}^\vee \cong \mathcal{U}(1)\) does not change chirality. We use exclusively the exact formula above derived directly from (2.2), under which ambient and residual dualizations contribute \((-1)^n\) and \((-1)^{n-m}\) respectively, giving relative chirality change \((-1)^n (-1)^{n-m} = (-1)^m\).)
+
+\begin{stmt}{Proposition 2.4}[{Even- and Odd-Parity Clifford Filtrations}]
+\emph{Let \(1 \le m \le n + 2e - 1\) on \(\mathrm{OGr}(m, V)\), and define the \(G\)-equivariant vector bundle \(\mathcal{M}_{m, 0}^\vee\) on \(\mathrm{OGr}(m, V)\) by}
+\[\mathcal{M}_{m, 0}^\vee \;:=\; \begin{cases} S_V \otimes (\mathcal{S}_m^{\mathrm{spin}})^\vee & \text{in type } B_n, \\ \big(S_{V, +} \otimes (\mathcal{S}_{m, +}^{\mathrm{spin}})^\vee\big) \oplus \big(S_{V, -} \otimes (\mathcal{S}_{m, -}^{\mathrm{spin}})^\vee\big) & \text{in type } D_n. \end{cases}\]
+\emph{Then:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{(Even parity.) \(\mathcal{M}_{m, 0}^\vee\) admits a finite \(G\)-equivariant filtration with associated graded pieces \(\bigoplus_{2s \le N - m} \Lambda^{2s} \mathcal{Q}_{N - m}^\vee\), and its dual \(\mathcal{M}_{m, 0}\) admits a finite \(G\)-equivariant filtration with associated graded pieces \(\bigoplus_{2s \le N - m} \Lambda^{2s} \mathcal{Q}_{N - m}\).}
+\item
+  \emph{(Dualized parity \(N - m \pmod 2\).) Twisting the dual filtration by \(\det(\mathcal{Q}_{N-m}^\vee) = \mathcal{O}(-H_m)\) (resp. \(\det(\mathcal{Q}_{N-m}) = \mathcal{O}(H_m)\)) gives a finite \(G\)-equivariant filtration on \(\mathcal{M}_{m, 0}(-H_m)\) with associated graded pieces \(\bigoplus_{r \equiv N - m \pmod 2} \Lambda^r \mathcal{Q}_{N-m}^\vee\), and on \(\mathcal{M}_{m, 0}^\vee(H_m)\) with associated graded pieces \(\bigoplus_{r \equiv N - m \pmod 2} \Lambda^r \mathcal{Q}_{N-m}\). In particular, in type \(D_n\) when \(m\) is odd (\(N - m\) odd), \(\mathcal{M}_{m, 1}^\vee := \mathcal{M}_{m, 0}(-H_m) \cong \bigoplus_{\epsilon = \pm} S_{V, \epsilon} \otimes (\mathcal{S}_{m, -\epsilon}^{\mathrm{spin}})^\vee\) carries the odd-parity filtration \(\bigoplus_{2s+1 \le N - m} \Lambda^{2s+1} \mathcal{Q}_{N-m}^\vee\) (and similarly in type \(B_n\) when \(m\) is even, \(N - m = 2n + 1 - m\) is already odd).}
+\item
+  \emph{(Odd parity in type \(B_n\).) In type \(B_n\) (\(N = 2n + 1\)), for every \(1 \le m \le n\) (and in particular for odd \(m\), where part (2) gives even parity), the bundle \(\mathcal{M}_{m, 1}^\vee := S_V \otimes (\mathcal{S}_m^{\mathrm{spin}})^\vee\) admits a finite \(G\)-equivariant filtration with associated graded pieces \(\bigoplus_{2s+1 \le N - m} \Lambda^{2s+1} \mathcal{Q}_{N-m}^\vee\) (and dually \(\mathcal{M}_{m, 1} := S_V^\vee \otimes \mathcal{S}_m^{\mathrm{spin}}\) with \(\bigoplus_{2s+1 \le N - m} \Lambda^{2s+1} \mathcal{Q}_{N-m}\)).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Part (1) follows from \cite[{Proposition 6.7}]{Kuz08} for \(1 \le m \le n - 1\); the type-\(B_n\) maximal endpoint \(m = n\) (which lies outside the range \(m \le n - 1\) stated in \cite[{p. 17}]{Kuz08}) follows simultaneously from the \(+1\)-eigenspace construction below. Part (2) follows immediately from (1) via the canonical isomorphism \((\Lambda^{2s} \mathcal{Q}_{N-m}^\vee)^\vee \otimes \det(\mathcal{Q}_{N-m}^\vee) \cong \Lambda^{N - m - 2s} \mathcal{Q}_{N-m}^\vee\) (noting in type \(D_n\) that \((S_{V, \epsilon} \otimes (\mathcal{S}_{m, \epsilon}^{\mathrm{spin}})^\vee)^\vee(-H_m) \cong S_{V, (-1)^n \epsilon} \otimes \mathcal{S}_{m, \epsilon}^{\mathrm{spin}}(-H_m) \cong S_{V, (-1)^n \epsilon} \otimes (\mathcal{S}_{m, (-1)^{n-m}\epsilon}^{\mathrm{spin}})^\vee\), whose two chirality indices differ by \((-1)^m = -1\) when \(m\) is odd; in type \(B_n\), \(S_V \cong S_V^\vee\) and \((\mathcal{S}_m^{\mathrm{spin}})^\vee \cong \mathcal{S}_m^{\mathrm{spin}}(-H_m)\) so \(\mathcal{M}_{m, 0}(-H_m) \cong S_V \otimes (\mathcal{S}_m^{\mathrm{spin}})^\vee\)).
+
+To prove part (3) for all \(1 \le m \le n\) in type \(B_n\) (noting that even \(m\) also follows from part (2), whereas odd \(m\) and the endpoint \(m = n\) of part (1) genuinely use this argument), embed \((V, q)\) isometrically into the \((2n + 2)\)-dimensional quadratic space \(V' := V \oplus \Bbbk f\) with \(q'(f, f) = 1\) and \(f \perp V\). On \(V'\) (of rank \(n + 1\)), every \(1 \le m \le n = (n + 1) - 1\) lies strictly inside the stated range of \cite[{Proposition 6.7}]{Kuz08}, and \(\mathrm{OGr}(m, V) \subset \mathrm{OGr}(m, V')\) is the closed \(\mathrm{Spin}(V)\)-invariant subvariety of \(m\)-planes contained in \(V = f^\perp\), fixed pointwise by the reflection \(r_f\). Restrict the even-parity Clifford filtration of \cite[{Proposition 6.7}]{Kuz08} from \(\mathrm{OGr}(m, V')\) to \(\mathrm{OGr}(m, V)\):
+
+\begin{itemize}
+\tightlist
+\item
+  The ambient bundle \(\mathcal{M}'_{m, 0}{}^\vee = \bigoplus_{\epsilon = \pm} S_{V', \epsilon} \otimes (\mathcal{S}'_{m, \epsilon})^\vee\) restricts as a \(\mathrm{Spin}(V)\)-equivariant bundle to \(\big(S_V \otimes (\mathcal{S}_m^{\mathrm{spin}})^\vee\big)^{\oplus 2}\), because each half-spinor restricts to the unique type-\(B\) spinor module (and at \(m = n\), \(\mathcal{S}'_{n, \pm}\) are the two \(\mathrm{Spin}(2)\) spinor line bundles on \(\mathrm{OGr}(n, 2n+2)\), each restricting to the spinor line bundle \(\mathcal{S}_n^{\mathrm{spin}}\) on \(\mathrm{OGr}(n, 2n+1)\)).
+\item
+  At each \(U \in \mathrm{OGr}(m, V)\), we have \(U^\perp_{V'} = U^\perp_V \oplus \Bbbk f\), so the tautological quotient bundle restricts to \(\mathcal{Q}'_{N+1-m}{}^\vee|_{\mathrm{OGr}(m, V)} \cong \mathcal{Q}_{N-m}^\vee \oplus \mathcal{O}\cdot f\), and the associated graded pieces split canonically as
+  \[\Lambda^{2s}(\mathcal{Q}_{N-m}^\vee \oplus \mathcal{O} \cdot f) \;=\; \Lambda^{2s} \mathcal{Q}_{N-m}^\vee \;\oplus\; \big(\Lambda^{2s-1} \mathcal{Q}_{N-m}^\vee \wedge f\big).\]
+\end{itemize}
+
+In the Clifford algebra \(\mathrm{Cl}(V')\) (with \(xy + yx = 2q'(x,y)\), so \(f^2 = 1\)), the element \(f \in \mathrm{Pin}(V') \subset \mathrm{Cl}^1(V')\) commutes with \(\mathrm{Spin}(V) \subset \mathrm{Cl}^0(V)\) (since \(f v = -v f\) for all \(v \in V\)), and conjugation \(\mathrm{Ad}(f)(x) = f x f^{-1}\) acts on \(U^\perp_V\) by \(-1\) and on \(f\) by \(+1\). Left multiplication by \(f\) swaps \(S_{V', +} \leftrightarrow S_{V', -}\) and left multiplication by its image \(\bar{f} \in U^\perp_{V'}/U\) swaps \(\mathcal{S}'_{m, +} \leftrightarrow \mathcal{S}'_{m, -}\), defining a global \(\mathrm{Spin}(V)\)-equivariant involution \(\iota_f(\varphi) := f \circ \varphi \circ \bar{f}^{-1}\) on \(\mathcal{M}'_{m, 0}{}^\vee|_{\mathrm{OGr}(m, V)}\) that exchanges the two summands \(S_{V', \pm} \otimes (\mathcal{S}'_{m, \pm})^\vee\). At any \(U \in \mathrm{OGr}(m, V)\), choose a Witt splitting \(V' = U \oplus E' \oplus U^*\) with isotropic dual \(U^* \subset V\), so that \(f \in E'\). Then the degree-zero inclusion \(i : S_{E'} \hookrightarrow \Lambda^\bullet U \otimes S_{E'} \cong S_{V'}\) satisfies \(f \circ i = i \circ \bar{f}\). Under the splitting-dependent isomorphism \(x \mapsto x \cdot i\) of \cite[{Lemma 6.2}]{Kuz08} identifying \(\mathrm{Cl}^0(U^\perp_{V'})\) with \(\mathcal{H}om_{\mathrm{even}}(S_{E'}, S_{V'})\), we have
+\[\iota_f(x \cdot i) \;=\; f x i \bar{f}^{-1} \;=\; (f x f^{-1}) \cdot i.\]
+Because the filtration transported by this map is independent of the splitting (\cite[{Lemma 6.2}]{Kuz08}), and the projectors \(\frac{1 \pm \iota_f}{2}\) commute with the full parabolic stabilizer \(P_m \subset \mathrm{Spin}(V)\) (nilradical included) and are exact in characteristic zero, we conclude:
+
+\begin{enumerate}
+\tightlist
+\item
+  Both the \(+1\)- and \(-1\)-eigenbundles of \(\iota_f\) are \(\mathrm{Spin}(V)\)-equivariantly isomorphic to \(S_V \otimes (\mathcal{S}_m^{\mathrm{spin}})^\vee\) (via \(v \mapsto (v, \pm \iota_f(v))\)).
+\item
+  Because \(\mathrm{Ad}(f)\) preserves the canonical Clifford filtration on \(\mathrm{Cl}^0(U^\perp_V \oplus \Bbbk f)\) and acts on \(\Lambda^{2s} \mathcal{Q}_{N-m}^\vee\) by \((-1)^{2s} = +1\) and on \(\Lambda^{2s-1} \mathcal{Q}_{N-m}^\vee \wedge f\) by \((-1)^{2s-1}(+1) = -1\), the restricted filtration splits as a direct sum of \(\mathrm{Spin}(V)\)-equivariant filtrations on the two eigenbundles: the \(+1\)-eigenbundle gives part (1) uniformly through \(m = n\), and the \(-1\)-eigenbundle yields the odd-parity filtration of part (3) on \(S_V \otimes (\mathcal{S}_m^{\mathrm{spin}})^\vee\) with associated graded \(\bigoplus_{2s-1 \le N - m} \Lambda^{2s-1} \mathcal{Q}_{N-m}^\vee\). Dualizing gives \(\mathcal{M}_{m, 1}\). \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{\texorpdfstring{Type-\(A\) Pushforward Objects \(K_l^{(j; \gamma)}\) and Kuznetsov--Polishchuk Blocks}{Type-A Pushforward Objects K(l; j, gamma) and Kuznetsov--Polishchuk Blocks}}
+
+On the ordinary Grassmannian \(\mathrm{Gr}(l, V)\) (\(1 \le l \le N - 1\)), let \(\psi_l: \mathrm{Fl}(1, l; V) \to \mathrm{Gr}(l, V)\) be the natural projection (with fiber \(\mathbb{P}(\mathcal{U}_l)\)). Following \cite[{Section 6.1}]{GN25} (purely type-\(A\) objects defined on \(\mathrm{Gr}(l, V)\) for every dimension \(N\) and hence by restriction on \(\mathrm{OGr}(l, V)\)), for any \(j \ge 0\) and any partition \(\gamma = (\gamma_1 \ge \dots \ge \gamma_{l-1} \ge 0) \in \mathrm{YD}_{l-1}\), define the derived pushforward object
+\[K_l^{(j,\; -\gamma_{l-1}, \dots, -\gamma_1)} \;:=\; R^\bullet \psi_{l*}\big(\Lambda^j \mathcal{Q}_{N-1}^\vee \otimes \Sigma^\gamma(\mathcal{U}_l / \mathcal{U}_1)\big) \;\in\; D^b\big(\mathrm{Gr}(l, V)\big), \tag{2.4}\]
+which vanishes identically whenever \(j > N - 1\) (since \(\mathrm{rk}(\mathcal{Q}_{N-1}^\vee) = N - 1\)). (When \(l = 2\) and \(\gamma = (b - j)\) with \(0 \le j \le b\), we will prove in Proposition 5.2 that \(R^{>0} \psi_{2*} = 0\), so \(K_2^{(j, j - b)}\) is a pure vector bundle.) On \(\mathrm{Fl}(1, l; V)\), for \(0 \le j \le N - 1\), the tautological Koszul resolutions of \(\Lambda^j \mathcal{Q}_{N-1}^\vee\) and \(\Lambda^j \mathcal{Q}_{N-1}^\vee \cong \Lambda^{N-1-j} \mathcal{Q}_{N-1} \otimes \mathcal{U}_1\) yield two finite exact filtrations of \(K_l^{(j, -\gamma_{l-1}, \dots, -\gamma_1)}\) via Theorem 2.1(1):
+
+\begin{itemize}
+\item
+  \textbf{Left resolution} (pushing forward \(0 \to \Lambda^j \mathcal{Q}_{N-1}^\vee \to \Lambda^j V^\vee \to \Lambda^{j-1} V^\vee \otimes \mathcal{U}_1^\vee \to \dots \to (\mathcal{U}_1^\vee)^j \to 0\)):
+  built from \(R^\bullet \psi_{l*}\big((\mathcal{U}_1^\vee)^c \otimes \Sigma^\gamma(\mathcal{U}_l/\mathcal{U}_1)\big)\) for \(0 \le c \le j\).
+\item
+  \textbf{Right resolution} (pushing forward \(0 \to \mathcal{U}_1^{N-j} \to V \otimes \mathcal{U}_1^{N-j-1} \to \dots \to \Lambda^{N-1-j} V \otimes \mathcal{U}_1 \to \Lambda^j \mathcal{Q}_{N-1}^\vee \to 0\)):
+  built from \(R^\bullet \psi_{l*}\big(\mathcal{U}_1^a \otimes \Sigma^\gamma(\mathcal{U}_l/\mathcal{U}_1)\big)\) for \(1 \le a \le N - j\).
+\end{itemize}
+
+Now we record the explicit blocks of \cite[{Theorem 9.1}]{KP16} on \(X = \mathrm{OGr}(k, V)\) (\(N = 2n + 2e\), \(1 \le k \le n + 2e - 2\)). For each integer \(0 \le t \le k - 1\), set
+\[a_t := \left\lfloor \frac{k - t}{2} \right\rfloor \in \mathbb{Z}_{\ge 0}, \qquad a_{t+1/2} := \left\lfloor \frac{k - t - 1}{2} \right\rfloor + \frac{1}{2} \in \frac{1}{2} + \mathbb{Z}_{\ge 0}, \qquad w_t := N - k - 2 - t.\]
+Note that \(2 a_t \le k - t\) (with equality iff \(k - t\) is even) and \(2 a_{t+1/2} \le k - t\) (with equality iff \(k - t\) is odd). The \textbf{small blocks} \(\mathcal{B}_t, \mathcal{B}_{t+1/2}\) (\(0 \le t \le k - 1\)) and \textbf{enlarged (big) blocks} \(\tilde{\mathcal{B}}_t, \tilde{\mathcal{B}}_{t+1/2}\) (\(0 \le t \le k - 1\)) are defined as sets of \(L_k\)-dominant weights by:
+\[\begin{aligned}
+\mathcal{B}_t &\;:=\; \big\{ (\lambda + t^k;\; \mu) \;\big|\; \lambda \in \mathrm{YD}_t^{w_t},\; \mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin},\, a_t} \big\}, \\
+\tilde{\mathcal{B}}_t &\;:=\; \big\{ (\lambda + t^k;\; \mu) \;\big|\; \lambda \in \mathrm{YD}_t^{w_t + 1},\; \mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin},\, a_t} \big\}, \\
+\mathcal{B}_{t+1/2} &\;:=\; \big\{ (\alpha + (t + \tfrac{1}{2})^k;\; \mu) \;\big|\; \alpha \in \mathrm{YD}_t^{w_t},\; \mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin},\, a_{t+1/2}} \big\}, \\
+\tilde{\mathcal{B}}_{t+1/2} &\;:=\; \big\{ (\alpha + (t + \tfrac{1}{2})^k;\; \mu) \;\big|\; \alpha \in \mathrm{YD}_t^{w_t + 1},\; \mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin},\, a_{t+1/2}} \big\},
+\end{aligned} \tag{2.5}\]
+where \(\lambda + t^k := (\lambda_1 + t, \dots, \lambda_t + t, t, \dots, t)\). For \(k \le t \le N - k - 2\), the top tail blocks are
+\[\mathcal{B}_t \;=\; \big\{ (\lambda_1, \dots, \lambda_{k-1}, t;\; 0^{n-k}) \;\big|\; N - k - 2 \ge \lambda_1 \ge \dots \ge \lambda_{k-1} \ge t \big\}.\]
+We also define the enlarged top block \(\tilde{\mathcal{B}}_k := \big\{ (\lambda_1, \dots, \lambda_k;\; 0^{n-k}) \mid N - k - 1 \ge \lambda_1 \ge \dots \ge \lambda_k \ge k \big\}\). Note that the union of all top tail blocks satisfies
+\[\mathcal{A}_{\ge k} \;:=\; \langle \mathcal{A}_k, \mathcal{A}_{k+1}, \dots, \mathcal{A}_{N - k - 2} \rangle \;=\; \big\langle \Sigma^\lambda \mathcal{U}_k^\vee \;\big|\; N - k - 2 \ge \lambda_1 \ge \dots \ge \lambda_k \ge k \big\rangle, \tag{2.6}\]
+so immediately
+\[\mathcal{A}_{\ge k}(1) \;\subset\; \tilde{\mathcal{A}}_k. \tag{2.7}\]
+Here \(\mathcal{A}_j^G := \langle \mathcal{U}^\nu \mid \nu \in \mathcal{B}_j \rangle \subset D^b_G(X)\) and \(\tilde{\mathcal{A}}_j^G := \langle \mathcal{U}^\nu \mid \nu \in \tilde{\mathcal{B}}_j \rangle \subset D^b_G(X)\) denote the triangulated subcategories of the \textbf{equivariant} derived category \(D^b_G(X)\) generated by these specific linearized irreducibles (without freely adjoining tensor products by arbitrary \(G\)-representations), while \(\mathcal{A}_j := \langle \mathcal{U}^\nu \mid \nu \in \mathcal{B}_j \rangle\) and \(\tilde{\mathcal{A}}_j := \langle \mathcal{U}^\nu \mid \nu \in \tilde{\mathcal{B}}_j \rangle\) denote the triangulated spans of the underlying bundles in the ordinary derived category \(D^b(X)\). By \cite[{Corollary 7.2, Section 9.1 (p. 40), and Theorem 9.1}]{KP16}, \(\mathcal{A} = \langle \mathcal{A}_0, \mathcal{A}_{1/2}, \dots, \mathcal{A}_{k-1}, \mathcal{A}_{k-1/2}, \mathcal{A}_k, \dots, \mathcal{A}_{N-k-2} \rangle\) is semiorthogonal, each small block \(\mathcal{B}_j\) and each enlarged block \(\tilde{\mathcal{B}}_j\) (\(0 \le j \le k - \frac{1}{2}\), with \(t := \lfloor j \rfloor\) and untrimmed outer width \(w_t + 1 = 2n + 2e - t - k - 1\) prior to the truncation of \cite[{\S{}9.1}]{KP16}) is an exceptional block, and its right-dual exceptional collection \(\{\mathcal{E}^\nu\}_{\nu \in \mathcal{B}_j}\) has dual objects \(\mathcal{F}^\nu := (\mathcal{E}^\nu)^\vee\) uniquely characterized in \(D^b_G(X)\) by \cite[{Section 3.3, equations (12)--(13)}]{KP16} (cf.~\cite[{Lemma 4.7}]{GN25}):
+\[\mathcal{F}^\nu \in (\mathcal{A}_j^G)^\vee \qquad \text{and} \qquad \mathrm{Ext}^\bullet_G\big((\mathcal{U}^{\nu'})^\vee,\; \mathcal{F}^\nu\big) = \begin{cases} \Bbbk[0] & \text{if } \nu' = \nu, \\ 0 & \text{if } \nu' \in \mathcal{B}_j,\; \nu' \neq \nu, \end{cases} \tag{2.8}\]
+and analogously with \((\tilde{\mathcal{A}}_j^G)^\vee\) and \(\tilde{\mathcal{B}}_j\) for an enlarged block. (Moreover, because every weight of \(\mathfrak{u}_k^\vee \cong T\,\mathrm{OGr}(k, V)\) has non-negative \(\mathrm{GL}_k\)-coordinates, \(\mathrm{Ext}^\bullet_G(\mathcal{U}^{(\lambda;\,\mu)}, \mathcal{U}^{(\lambda';\,\mu')}) \neq 0\) forces \(\lambda'_i \le \lambda_i\) componentwise; hence \(\mathcal{B}_j\) is closed under equivariant predecessors inside \(\tilde{\mathcal{B}}_j\), so the right-dual object \(\mathcal{E}^\nu\) computed inside \(\mathcal{B}_j\) coincides with that computed inside \(\tilde{\mathcal{B}}_j\) for every \(\nu \in \mathcal{B}_j\). In Sections 4--5, where ambient spinor representations \(S_V, S_{V, \pm}\) are treated as constant multiplicity spaces, we work in the ordinary derived category \(D^b(X)\).)
+
+\section{\texorpdfstring{Purity and Strongness of Kuznetsov--Polishchuk Blocks (Proof of Theorem 1.1)}{Purity and Strongness of Kuznetsov--Polishchuk Blocks (Proof of Theorem 1.1)}}
+
+In this section we prove Theorem 1.1. For \(t = 0\), both \(\mathcal{B}_0 = \{(0^k; \mu)\}\) and \(\mathcal{B}_{1/2} = \{((1/2)^k; \mu)\}\) have a single outer weight, so the irreducible bundles \(\mathcal{U}^\nu\) within \(\mathcal{A}_0\) (resp. \(\mathcal{A}_{1/2}\)) are mutually \(\mathrm{Ext}^\bullet_G\)-orthogonal by \cite[{Lemma 3.3}]{KP16} (cf.~\cite[{Lemma A.8}]{Fon22}); hence \(\mathcal{E}^\nu = \mathcal{U}^\nu\) are already irreducible vector bundles. We now construct explicit Fourier--Mukai vector-bundle realizations for all \(1 \le t \le k - 1\), and establish the top tail blocks \(k \le t \le N - k - 2\) directly by the same purity bound.
+
+\subsection{\texorpdfstring{Orthogonal Fourier--Mukai Realization}{Orthogonal Fourier--Mukai Realization}}
+
+Fix \(1 \le t \le k - 1\) and set \(m := k - t \ge 1\). Consider the correspondence of orthogonal partial flag varieties
+\[\mathrm{OGr}(m, V) \xleftarrow{\;p_t\;} \mathrm{OFl}(m, k; V) \xrightarrow{\;q_t\;} \mathrm{OGr}(k, V). \tag{3.1}\]
+Here \(q_t\) is the relative Grassmannian \(\mathrm{Gr}(m, \mathcal{U}_k)\) and \(p_t\) is the relative orthogonal Grassmannian \(\mathrm{OGr}(t, \mathcal{S}_{N - 2m})\). For any dominant \(\mathrm{GL}_t\)-weight \(\xi \in \mathbb{Z}^t\), define the Fourier--Mukai functor
+\[\Phi^t_\xi : D^b(\mathrm{OGr}(m, V)) \longrightarrow D^b(\mathrm{OGr}(k, V)), \qquad \Phi^t_\xi(E) \;:=\; R^\bullet q_{t*}\big(\Sigma^\xi(\mathcal{U}_k / \mathcal{U}_m) \otimes p_t^* E\big). \tag{3.2}\]
+Note that \(\Sigma^\xi(\mathcal{U}_k / \mathcal{U}_m) = \Sigma^{(-\xi_t, \dots, -\xi_1)}(\mathcal{U}_k / \mathcal{U}_m)^\vee\).
+
+\begin{stmt}{Lemma 3.1}[{Degree-\(0\) Vanishing and Block Support}]
+\emph{Let \(1 \le t \le k - 1\), \(m = k - t\), and \(w \in \{w_t, w_t + 1\}\).}
+
+\begin{enumerate}
+\item
+  \emph{(Integer blocks.) Let \(a = a_t = \lfloor m/2 \rfloor\), \(\lambda \in \mathrm{YD}_t^w\), and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\). Set \(\hat{\mu} := ((a)^t, \mu) \in \mathrm{YD}_{n-m}^{\mathrm{Spin}, a}\). Then}
+  \[F_t^{\lambda; \mu} \;:=\; \Phi^t_{\lambda - a}\Big(\big(\mathcal{U}^{(0^m;\; \hat{\mu})}\big)^\vee\Big) \otimes \mathcal{O}(-t)\]
+  \emph{is a pure \(G\)-equivariant vector bundle in \((\mathcal{A}_t^G)^\vee\) (if \(w = w_t\)) or \((\tilde{\mathcal{A}}_t^G)^\vee\) (if \(w = w_t + 1\)).}
+\item
+  \emph{(Half-integer blocks.) Let \(a = a_{t+1/2} = \lfloor (m-1)/2 \rfloor + \frac{1}{2}\), \(\alpha \in \mathrm{YD}_t^w\), and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\). Set \(\hat{\mu} := ((a)^t, \mu) \in \mathrm{YD}_{n-m}^{\mathrm{Spin}, a}\). Then}
+  \[F_{t+1/2}^{\alpha; \mu} \;:=\; \Phi^t_{\alpha + 1/2 - a}\Big(\big(\mathcal{U}^{((1/2)^m;\; \hat{\mu})}\big)^\vee\Big) \otimes \mathcal{O}(-t)\]
+  \emph{is a pure \(G\)-equivariant vector bundle in \((\mathcal{A}_{t+1/2}^G)^\vee\) (if \(w = w_t\)) or \((\tilde{\mathcal{A}}_{t+1/2}^G)^\vee\) (if \(w = w_t + 1\)).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+We treat both cases uniformly. Let \(\epsilon = 0\) in case (1) and \(\epsilon = \frac{1}{2}\) in case (2), and write \(\xi = \lambda - a\) (case 1) or \(\xi = \alpha + \frac{1}{2} - a\) (case 2), noting that \(\xi \in \mathbb{Z}^t\) is integral in both cases. On \(\mathrm{OGr}(m, V)\), we have \((\mathcal{U}^{(\epsilon^m; \hat{\mu})})^\vee = \mathcal{U}^{((-\epsilon)^m; \hat{\mu}^*)}\). By Lemma 2.3(1), the pullback \(p_t^* \mathcal{U}^{((-\epsilon)^m; \hat{\mu}^*)}\) admits a finite \(G\)-equivariant filtration on \(\mathrm{OFl}(m, k; V)\) whose irreducible subquotients are \(\mathcal{U}_{\mathrm{OFl}}^{((-\epsilon)^m;\, \delta;\, \eta)}\) with \(-a \le \delta_t \le \dots \le \delta_1 \le a\) and \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\) (of the same integrality \(\epsilon\) as \(a\)).
+
+Tensoring with the integral bundle \(\Sigma^\xi(\mathcal{U}_k / \mathcal{U}_m) = \Sigma^{(-\xi_t, \dots, -\xi_1)}(\mathcal{U}_k/\mathcal{U}_m)^\vee\) yields irreducible subquotients \(\mathcal{U}_{\mathrm{OFl}}^{((-\epsilon)^m;\, -\gamma_t, \dots, -\gamma_1;\, \eta)}\), where by the Littlewood--Richardson rule every dominant \(\mathrm{GL}_t\)-weight \(\gamma\) (of integrality \(\epsilon\)) satisfies
+\[\gamma_1 \;\le\; \xi_1 + a \;=\; (\text{outer}_1) + \epsilon \;\le\; w + \epsilon, \qquad \gamma_t \;\ge\; \xi_t - a \;=\; (\text{outer}_t) + \epsilon - 2a \;\ge\; \epsilon - m,\]
+because \(2a \le m\) in both cases. We now apply Theorem 2.1(2) along \(q_t: \mathrm{OFl}(m, k; V) \to \mathrm{OGr}(k, V)\) to the weight \(((-\epsilon)^m;\; -\gamma_t, \dots, -\gamma_1;\; \eta)\). Adding \(\rho_{\mathrm{GL}_k} = (k-1, \dots, 0)\) yields
+\[\big(k - 1 - \epsilon,\; k - 2 - \epsilon,\; \dots,\; t - \epsilon;\quad t - 1 - \gamma_t,\; \dots,\; -\gamma_1\big).\]
+Since \(\gamma_t \ge \epsilon - m\), we have \(t - 1 - \gamma_t \le t - 1 + m - \epsilon = k - 1 - \epsilon\). Therefore:
+
+\begin{itemize}
+\tightlist
+\item
+  If \(\gamma_t < \epsilon\) (i.e., \(\gamma_t \le -1\) when \(\epsilon = 0\), or \(\gamma_t \le -\frac{1}{2}\) when \(\epsilon = \frac{1}{2}\)), then \(t - 1 - \gamma_t \ge t - \epsilon\), so \(t - 1 - \gamma_t\) lies in the set \(\{t - \epsilon, t + 1 - \epsilon, \dots, k - 1 - \epsilon\}\) of the first \(m\) entries; hence \(R^\bullet q_{t*} = 0\) by Theorem 2.1(2).
+\item
+  If \(\gamma_t \ge \epsilon\), then \(t - 1 - \gamma_t \le t - 1 - \epsilon < t - \epsilon\), so the weight \(((-\epsilon)^m; -\gamma_t, \dots, -\gamma_1)\) is already \(\mathrm{GL}_k\)-dominant. Hence \(R^{>0} q_{t*} = 0\) and \(R^0 q_{t*}\) produces the irreducible bundle with \(\mathcal{U}_k^\vee\)-weight \(((-\epsilon)^m, -\gamma_t, \dots, -\gamma_1)\) and inner weight \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\).
+\end{itemize}
+
+Twisting by \(\mathcal{O}(-t)\) gives \(\mathcal{U}_k^\vee\)-weight \(((-t-\epsilon)^m, -\gamma_t - t, \dots, -\gamma_1 - t)\), which is the exact dual of the outer weight \((\gamma_1 + t, \dots, \gamma_t + t, (t + \epsilon)^m)\) with \(\gamma_1 - \epsilon \le w\) and \(\gamma_t - \epsilon \ge 0\). Since the \(G\)-equivariant filtration has genuine linearized irreducible subquotients (with scalar multiplicity spaces) all lying in degree \(0\) and belonging to \((\mathcal{A}_t^G)^\vee\) (resp. \((\mathcal{A}_{t+1/2}^G)^\vee\), \((\tilde{\mathcal{A}}_t^G)^\vee\), \((\tilde{\mathcal{A}}_{t+1/2}^G)^\vee\)), the pushforward is a pure \(G\)-equivariant vector bundle in the stated equivariant subcategory.
+\end{proof}
+
+\begin{stmt}{Theorem 3.2}[{Explicit Dual Realization of Exceptional Bundles}]
+\emph{Let \(1 \le t \le k - 1\) and \(m = k - t\).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{For \(\nu = (\lambda + t^k;\, \mu) \in \mathcal{B}_t\) (and also for \(\nu \in \tilde{\mathcal{B}}_t\) when \(m\) is even), we have \((\mathcal{E}_t^{\lambda; \mu})^\vee \cong F_t^{\lambda; \mu}\).}
+\item
+  \emph{For \(\nu = (\alpha + (t+\tfrac{1}{2})^k;\, \mu) \in \mathcal{B}_{t+1/2}\) (and also for \(\nu \in \tilde{\mathcal{B}}_{t+1/2}\) when \(m\) is odd), we have \((\mathcal{E}_{t+1/2}^{\alpha; \mu})^\vee \cong F_{t+1/2}^{\alpha; \mu}\).}
+\end{enumerate}
+\end{stmt}
+
+To prove Theorem 3.2, by (2.8) and Lemma 3.1 it suffices to prove the \(\mathrm{Ext}^\bullet_G\) orthogonality condition. We establish this via two clean lemmas.
+
+\begin{stmt}{Lemma 3.3}[{Adjunction Reduction}]
+\emph{With notation as in Lemma 3.1 (\(\epsilon \in \{0, \frac{1}{2}\}\), \(a = a_{t+\epsilon}\), \(\xi = \text{outer} + \epsilon - a \in \mathbb{Z}^t\)), for any \((\beta + (t+\epsilon)^k;\; \eta)\) in the same block (so \(\beta \in \mathrm{YD}_t^w\), \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\)), we have}
+\[\mathrm{Ext}^\bullet_G\Big(\big(\mathcal{U}^{(\beta + (t+\epsilon)^k;\; \eta)}\big)^\vee,\; F_{t+\epsilon}^{\text{outer}; \mu}\Big) \;\cong\; \mathrm{Ext}^\bullet_G\Big(\mathcal{U}^{(\epsilon^m;\; \hat{\mu})},\; R^\bullet p_{t*}\big(\mathcal{U}_{\mathrm{OFl}}^{(\epsilon^m;\, \beta + \epsilon;\, \eta)} \otimes \Sigma^{\xi}(\mathcal{U}_k/\mathcal{U}_m)\big)\Big), \tag{3.3}\]
+\emph{where \(\beta + \epsilon := (\beta_1 + \epsilon, \dots, \beta_t + \epsilon)\) (so \(\mathcal{U}^{(\epsilon^m;\, \hat{\mu})}\) and \(\mathcal{U}_{\mathrm{OFl}}^{(\epsilon^m;\, \beta + \epsilon;\, \eta)}\) are honest \(\mathrm{Spin}(V)\)-equivariant vector bundles of uniform integrality \(\epsilon\)).}
+\end{stmt}
+
+\begin{proof}
+Canceling the common integer twist \(\mathcal{O}(-t)\) on both sides and applying adjunction for \(q_t\), we obtain
+\[\begin{aligned}
+\mathrm{Ext}^\bullet_G\Big(\big(\mathcal{U}^{(\beta + \epsilon^k; \eta)}\big)^\vee,\; R^\bullet q_{t*}\big(\Sigma^\xi(\mathcal{U}_k/\mathcal{U}_m) \otimes p_t^* (\mathcal{U}^{(\epsilon^m; \hat{\mu})})^\vee\big)\Big)
+&\cong H^\bullet_G\Big(\mathrm{OFl}(m, k; V),\; q_t^*\big(\mathcal{U}^{(\beta + \epsilon^k; \eta)}\big) \\
+&\qquad\quad \otimes \Sigma^\xi(\mathcal{U}_k/\mathcal{U}_m) \otimes p_t^*\big(\mathcal{U}^{(\epsilon^m; \hat{\mu})}\big)^\vee\Big).
+\end{aligned}\]
+By the Type-\(A\) filtration associated with \(0 \to (\mathcal{U}_k/\mathcal{U}_m)^\vee \to \mathcal{U}_k^\vee \to \mathcal{U}_m^\vee \to 0\) (cf.~\cite[{Corollary A.6}]{GN25}), every irreducible \(L_{m, k}\)-subquotient of \(q_t^*(\mathcal{U}^{(\beta + \epsilon^k; \eta)})\) has the form \(\mathcal{U}_{\mathrm{OFl}}^{(\beta^{(1)} + \epsilon^m;\; \beta^{(2)} + \epsilon^t;\; \eta)}\) with \(\beta^{(1)} \in \mathrm{YD}_m\) and \(\beta^{(2)} \in \mathrm{YD}_t\), and \(\beta^{(1)} = 0\) occurs if and only if \(\beta^{(2)} = \beta\) (with multiplicity \(1\)). Pushing forward along \(p_t\) and applying the projection formula expresses the contribution of each subquotient \((\beta^{(1)}, \beta^{(2)})\) as a sum of terms
+\[\mathrm{Ext}^\bullet_G\Big(\mathcal{U}^{(\epsilon^m;\; \hat{\mu})},\; \Sigma^{\beta^{(1)}} \mathcal{U}_m^\vee \otimes \mathcal{U}^{(\epsilon^m;\; \nu')}\Big) \;\cong\; H^\bullet\Big(\mathfrak{u}_m,\; \Sigma^{\beta^{(1)}} \mathcal{U}_m^\vee \otimes \mathrm{Hom}\big(V^{\hat{\mu}}, V^{\nu'}\big)\Big)^{L_m}\]
+on \(\mathrm{OGr}(m, V)\), where \(\mathfrak{u}_m\) is the nilpotent radical of \(\mathfrak{p}_m\) (note that the common \(\epsilon^m\) twists cancel inside \(\mathrm{Hom}\)). Since \(\mathfrak{u}_m^\vee \cong T\,\mathrm{OGr}(m, V)\) has weights \(+\varepsilon_i \pm \varepsilon_j\) (\(1 \le i \le m < j\)), \(+\varepsilon_i + \varepsilon_j\) (\(1 \le i < j \le m\)), and in type \(B_n\) also the short weights \(+\varepsilon_i\) (\(1 \le i \le m\)), every weight of \(\Lambda^r \mathfrak{u}_m^\vee \otimes \Sigma^{\beta^{(1)}} \mathcal{U}_m^\vee\) has strictly positive sum on the first \(m\) coordinates whenever \(r > 0\) or \(\beta^{(1)} \neq 0\), so its \(L_m\)-invariants vanish identically for every \(\beta^{(1)} \neq 0\). Only the unique subquotient \((\beta^{(1)}, \beta^{(2)}) = (0, \beta)\) survives, yielding (3.3).
+\end{proof}
+
+\begin{stmt}{Lemma 3.4}[{Orthogonal BBW Purity Uniqueness}]
+\emph{Let \(1 \le t \le k - 1\), \(m = k - t\), \(\epsilon \in \{0, \frac{1}{2}\}\), \(a = a_{t+\epsilon}\) (of the same integrality as \(\epsilon\), so \(2a \in \{m - 1, m\}\)), and let \(w \ge 0\) satisfy the purity-margin bound \((2a + N - 2k) - w \ge 1\) (which holds in particular for \(w = w_t\), for \(w = w_t + 1\) in the matched-parity case \(2a = m\), and for the top tail weights below). Let \(\text{outer}, \beta \in \mathrm{YD}_t^w\) and \(\mu, \eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\). Then \(\mathcal{U}^{(\epsilon^m;\, \hat{\mu})}\) (where \(\hat{\mu} = ((a)^t, \mu)\)) occurs as a direct summand of}
+\[R^\bullet p_{t*}\big(\mathcal{U}_{\mathrm{OFl}}^{(\epsilon^m;\, \beta + \epsilon;\, \eta)} \otimes \Sigma^{\text{outer} + \epsilon - a}(\mathcal{U}_k/\mathcal{U}_m)\big)\]
+\emph{if and only if \((\beta; \eta) = (\text{outer}; \mu)\), in which case it occurs in degree \(0\) with multiplicity \(1\).}
+\end{stmt}
+
+\begin{proof}
+Every irreducible \(L_{m, k}\)-summand \(\mathcal{U}_{\mathrm{OFl}}^{(\epsilon^m;\, \gamma;\, \eta)}\) of \(\mathcal{U}_{\mathrm{OFl}}^{(\epsilon^m;\, \beta + \epsilon;\, \eta)} \otimes \Sigma^{\text{outer} + \epsilon - a}(\mathcal{U}_k/\mathcal{U}_m)\) has \(\gamma \in (\epsilon + \mathbb{Z})^t\) satisfying
+\[\gamma_t \;\ge\; (\beta_t + \epsilon) - (\text{outer}_1 + \epsilon - a) \;=\; \beta_t + a - \text{outer}_1 \;\ge\; a - w.\]
+By Theorem 2.2 (orthogonal BBW on the fiber \(\mathrm{OGr}(t, 2l + 2e)\) with \(l = n - k + t\) and \(\rho = (l - 1 + e, \dots, e)\)), for \(R^\bullet p_{t*}(\mathcal{U}_{\mathrm{OFl}}^{(\epsilon^m;\, \gamma;\, \eta)})\) to equal \(\mathcal{U}^{(\epsilon^m;\, \hat{\mu})}\) (up to shift), the multiset of absolute values of \((\gamma; \eta) + \rho\) must coincide with the multiset of absolute values of \(\hat{\mu} + \rho\).
+
+For \(\hat{\mu} = ((a)^t, \mu)\), the first \(t\) entries of \(\hat{\mu} + \rho\) are \(a + n - k + t - 1 + e,\; \dots,\; a + n - k + e\), while all last \(n - k\) entries have absolute value \(\le a + n - k - 1 + e\). Likewise, since \(\eta_1 \le a\), all last \(n - k\) entries of \((\gamma; \eta) + \rho\) have absolute value \(\le a + n - k - 1 + e\). Hence the first \(t\) entries \(\gamma_i + \rho_i\) (\(1 \le i \le t\)) must have absolute values equal as a set to \(\{a + n - k + e, \dots, a + n - k + t - 1 + e\}\).
+
+We claim that \textbf{no} entry \(\gamma_i + \rho_i\) (\(1 \le i \le t\)) can be negative with \(|\gamma_i + \rho_i| \ge a + n - k + e\). Indeed, the smallest entry is at \(i = t\), where \(\rho_t = n - k + e\), so
+\[\gamma_t + \rho_t \;\ge\; a - w + n - k + e.\]
+A negative collision \(\gamma_t + \rho_t \le -(a + n - k + e)\) would require
+\[w \;\ge\; 2a + 2(n - k + e) \;=\; 2a + N - 2k.\]
+However, we compute the \textbf{exact purity margin}:
+\[(2a + N - 2k) - w \;=\; \begin{cases} (2a - m) + 2 \ge 1 & \text{if } w = w_t = N - k - 2 - t \text{ (since } 2a \ge m - 1\text{)}, \\ (2a - m) + 1 = 1 & \text{if } w = w_t + 1 \text{ and } 2a = m \text{ (matched parity)}. \end{cases} \tag{3.4}\]
+Thus \((2a + N - 2k) - w \ge 1\) in every case. Consequently, \(\gamma_i + \rho_i > 0\) for all \(1 \le i \le t\), so \(\gamma_1 + \rho_1 > \dots > \gamma_t + \rho_t\) forces \(\gamma = (a)^t\) identically; in particular, \((\gamma; \eta) + \rho = ((a)^t; \eta) + \rho\) is already strictly dominant in the standard Weyl chamber (including its signed last coordinate in type \(D\), where \(\mu^{\mathrm{flip}} = \mu\) exactly when \(\mu_{n-k} = 0\)), so \(\ell(\sigma) = 0\) and \(\eta = \mu\). Finally, by Schur's lemma on \(\widetilde{\mathrm{GL}}_t\),
+\[\mathrm{Hom}_{\widetilde{\mathrm{GL}}_t}\Big(\Sigma^{(a)^t},\; \Sigma^{\beta + \epsilon} \otimes \big(\Sigma^{\text{outer} + \epsilon - a}\big)^\vee\Big) \;\cong\; \mathrm{Hom}_{\widetilde{\mathrm{GL}}_t}\big(\Sigma^{\text{outer} + \epsilon},\; \Sigma^{\beta + \epsilon}\big) \;=\; \Bbbk \cdot \delta_{\beta, \text{outer}},\]
+so \(\gamma = (a)^t\) occurs if and only if \(\beta = \text{outer}\), with multiplicity \(1\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem 3.2 and Theorem 1.1]
+Combining Lemma 3.1, Lemma 3.3, Lemma 3.4, and the fact that \(\mathrm{Ext}^\bullet_G(\mathcal{U}^{(\epsilon^m; \hat{\mu})}, \mathcal{U}^{(\epsilon^m; \nu')}) = \Bbbk[0] \cdot \delta_{\hat{\mu}, \nu'}\) on \(\mathrm{OGr}(m, V)\) (since the common \(\epsilon^m\) twists cancel and every \(\mathfrak{u}_m^\vee\)-weight has strictly positive \(\mathrm{GL}_m\)-sum), we see that \(F_t^{\lambda; \mu}\) and \(F_{t+1/2}^{\alpha; \mu}\) satisfy the defining characterization (2.8) of \((\mathcal{E}_t^{\lambda; \mu})^\vee\) and \((\mathcal{E}_{t+1/2}^{\alpha; \mu})^\vee\) (including on the enlarged matched-parity blocks \(\tilde{\mathcal{B}}_t\) for even \(m\) and \(\tilde{\mathcal{B}}_{t+1/2}\) for odd \(m\)). This proves Theorem 3.2, showing that every \(\mathcal{E}^\nu\) in \(\mathcal{B}_t, \mathcal{B}_{t+1/2}\) (\(1 \le t \le k - 1\)) is a pure vector bundle.
+
+For \(t = 0\), \(\mathcal{E}^\nu = \mathcal{U}^\nu\) as noted above. For the top tail blocks \(\mathcal{B}_t = \{(\lambda_1, \dots, \lambda_{k-1}, t;\, 0^{n-k}) \mid N - k - 2 \ge \lambda_1 \ge \dots \ge \lambda_{k-1} \ge t\}\) (\(k \le t \le N - k - 2\)), if \(k = 1\) then \(\mathcal{B}_t = \{(t; 0^{n-1})\}\) is a singleton \(\{\mathcal{O}(t)\}\) (already a pure line bundle). If \(k \ge 2\), set \(t' := k - 1 \ge 1\) and \(m := 1\); every element of \(\mathcal{B}_t\) has the form \((\bar{\lambda} + t^k;\, 0^{n-k})\) with \(\bar{\lambda} \in \mathrm{YD}_{k-1}^{w}\) where \(w := N - k - 2 - t\). Applying Lemma 3.3 and Lemma 3.4 with \(t' = k - 1\), \(m = 1\), \(a = 0\), \(\epsilon = 0\), \(\mu = 0\) (and \(\Phi_{\bar{\lambda}}^{k-1}(\mathcal{O}_{\mathrm{OGr}(1, V)}) \otimes \mathcal{O}(-t) = \Sigma^{\bar{\lambda}} \mathcal{U}_k(-t)\)) gives the purity margin
+\[(2 \cdot 0 + N - 2k) - w \;=\; (N - 2k) - (N - k - 2 - t) \;=\; t - k + 2 \;\ge\; 2 \;>\; 0,\]
+confirming that \((\mathcal{E}_t^\lambda)^\vee \cong \Sigma^{\bar{\lambda}} \mathcal{U}_k(-t)\) (so \(\mathcal{E}_t^\lambda = \mathcal{U}^\lambda\) is already an irreducible vector bundle). Strongness of every block then follows immediately from \cite[{Theorem 1.8}]{KP16}.
+\end{proof}
+
+\section{\texorpdfstring{The Orthogonal Clifford-Staircase Filtration and Matched-Parity Absorption}{The Orthogonal Clifford-Staircase Filtration and Matched-Parity Absorption}}
+
+In this section we introduce the orthogonal Clifford-staircase filtration on \(\mathrm{OGr}(m, V)\) and use it to absorb both the base case \(t = 0\) and every matched-parity block at \(t \ge 1\).
+
+\subsection{\texorpdfstring{The Universal Orthogonal Clifford-Staircase Filtration}{The Universal Orthogonal Clifford-Staircase Filtration}}
+
+Fix \(1 \le m \le n + 2e - 2\) (so \(l := n - m \ge 2\) in type \(D_n\) and \(l \ge 1\) in type \(B_n\), ensuring \(\mathrm{OGr}(m+1, V)\) is connected and smooth), set \(Y_m := \mathrm{OGr}(m, V)\), and set \(K := N - m - 1 = \mathrm{rk}(\mathcal{Q}_{N - m - 1})\). Consider the quadric fibration and flag projections
+\[Y_m = \mathrm{OGr}(m, V) \xleftarrow{\;p\;} \mathrm{OFl}(m, m+1; V) \xrightarrow{\;\pi_{m+1}\;} \mathrm{OGr}(m+1, V),\]
+whose fiber is the smooth quadric \(Q^{N - 2m - 2} = \mathrm{OGr}(1, \mathcal{S}_{N-2m})\) (of dimension \(N - 2m - 2 \ge 1\) in type \(B_n\) and \(\ge 2\) in type \(D_n\)), with tautological quotient line bundle \(\mathcal{L} := (\mathcal{U}_{m+1}/\mathcal{U}_m)^\vee\) on \(\mathrm{OFl}(m, m+1; V)\). Note that \(\mathcal{Q}_{N-m-1} = (V \otimes \mathcal{O}) / \mathcal{U}_{m+1}\) sits in the exact sequence
+\[0 \longrightarrow \mathcal{L}^{-1} \longrightarrow p^* \mathcal{Q}_{N-m} \longrightarrow \mathcal{Q}_{N-m-1} \longrightarrow 0. \tag{4.1}\]
+Pull back the dualized Clifford filtration \(\mathcal{M}_{m+1, 0}^\vee(H_{m+1})\) from \(\mathrm{OGr}(m+1, V)\) to \(\mathrm{OFl}(m, m+1; V)\) via Proposition 2.4(2); its associated graded pieces are precisely \(\Lambda^r \mathcal{Q}_{N-m-1}\) for \(0 \le r \le K\), \(r \equiv K \pmod 2\) (valid uniformly in both types \(B_n\) and \(D_n\) through the upper endpoints \(m + 1 = n\) and \(m + 1 = n - 1\)).
+
+\begin{stmt}{Theorem 4.1}[{Orthogonal Clifford-Staircase Filtration on \(Y_m = \mathrm{OGr}(m, V)\)}]
+\emph{Let \(1 \le m \le n + 2e - 2\), set \(a := m/2 \in \frac{1}{2}\mathbb{Z}\) and \(\epsilon := a - \lfloor a \rfloor \in \{0, \frac{1}{2}\}\) (so \(\epsilon = 0\) for even \(m\) and \(\epsilon = \frac{1}{2}\) for odd \(m\)), and let \(\hat{\mu} = (a, \bar{\mu}) \in \mathrm{YD}_{n-m}^{\mathrm{Spin}, a}\) be a \(\mathrm{Spin}(N - 2m)\)-dominant weight with first entry \(\hat{\mu}_1 = a\). Define the \(\mathrm{Spin}(V)\)-equivariant vector bundle \(\mathcal{W}_m(\hat{\mu}) := \mathcal{U}_{\mathrm{OFl}(m, m+1)}^{((-\epsilon)^m;\; a - 1;\; \bar{\mu})}\) on \(\mathrm{OFl}(m, m+1; V)\), and consider the pushforward}
+\[\mathcal{C}_m(\hat{\mu}) \;:=\; R^\bullet p_*\Big(\pi_{m+1}^* \big(\mathcal{M}_{m+1, 0}^\vee(H_{m+1})\big) \otimes \mathcal{W}_m(\hat{\mu})\Big) \otimes \mathcal{O}_{Y_m}(-H_m) \;\in\; D^b(Y_m).\]
+\emph{Then \(\mathcal{C}_m(\hat{\mu})\) satisfies:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{(LHS annihilation.) In \(D^b(Y_m)\), \(\mathcal{C}_m(\hat{\mu})\) belongs to the triangulated subcategory generated by the \(\mathrm{Spin}(V)\)-equivariant irreducible vector bundles \(\mathcal{U}_{Y_m}^{((-1/2 - \epsilon)^m;\; \rho')}\) with \(\rho' \in \mathrm{YD}_{n-m}^{\mathrm{Spin},\, a - 1/2}\) (whose integrality is opposite to \(\epsilon\)).}
+\item
+  \emph{(Graded pieces and parity skip.) \(\mathcal{C}_m(\hat{\mu})\) admits a finite filtration (obtained by applying \(R^\bullet p_*(- \otimes \mathcal{W}_m(\hat{\mu})) \otimes \mathcal{O}_{Y_m}(-H_m)\) to the Clifford filtration of \(\pi_{m+1}^*(\mathcal{M}_{m+1, 0}^\vee(H_{m+1}))\) and refining each term \(r \le K - 2\) by the Koszul resolution (4.1), where \(\mathcal{L}^{-j}\) sits in cohomological degree \(-j\) so a single fiber cohomology \(R^d p_*\) contributes at placed shift \([j - d]\)) whose pieces are:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{Top piece (\(r = K\)): \(\mathcal{U}_{Y_m}^{((-\epsilon)^m;\; \hat{\mu})}[0]\);}
+  \item
+    \emph{Bottom endpoint (\(r = K - 2\), \(j = K - 2\), fiber degree \(d = N - 2m - 2\)): \(\mathcal{U}_{Y_m}^{((-1 - \epsilon)^m;\; \hat{\mu}^{\mathrm{flip}})}[m - 1]\);}
+  \item
+    \emph{Intermediate pieces (\(r \le K - 2\), \(r \equiv K \pmod 2\), \(0 \le j \le r\), \((r, j) \neq (K-2, K-2)\)): objects of the form \(\Lambda^q \mathcal{Q}_{N-m}(-H_m) \otimes \mathcal{U}_{Y_m}^{((-\epsilon)^m;\; \nu)}[j - d_j]\) with \(q = r - j\), \(\nu \in \mathrm{YD}_{n-m}^{\mathrm{Spin},\, a - 1}\), and \(d_j = \ell(\sigma_j)\) the orthogonal BBW inversion length (empty when \(m = 1\), where \(a - 1 = -\frac{1}{2} < 0\)).}
+  \end{itemize}
+\item
+  \emph{(Sharp \(q\)-bound for \(\hat{\mu} = (a^t, \mu)\) with \(t = k - m \ge 0\) and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\).)}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{If \(t = 0\), or if \(t \ge 1\) and \(\mu_1 = a\), then every non-zero intermediate piece satisfies \(q \le N - k - 3\).}
+  \item
+    \emph{If \(t \ge 1\), \(m \ge 2\), and \(\mu_1 \le a - 1\), then every non-zero intermediate piece satisfies \(q \le N - k - 3\), except for the unique pair \((r, j) = (K - 2, t - 1)\), which gives \(q = N - k - 2\), \(\nu = ((a - 1)^t, \mu)\), unplaced fiber cohomology in degree \(d = t - 1\), and placed filtration shift \([j - d] = [0]\).}
+  \end{itemize}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Set \(l := n - m\) (so \(l \ge 1\) in type \(B_n\) and \(l \ge 2\) in type \(D_n\)) and \(\rho = (l - 1 + e, l - 2 + e, \dots, e)\) for \(\mathrm{Spin}(N - 2m)\).
+
+\textbf{Proof of (1).} In \(D^b(Y_m)\) (forgetting the \(G\)-action on the constant ambient factor \(S_V\) or \(S_{V, \pm}\)), the bundle \(\mathcal{M}_{m+1, 0}^\vee(H_{m+1})\) is a finite direct sum of copies of \((\mathcal{S}_{m+1, \delta}^{\mathrm{spin}})^\vee(H_{m+1}) \cong \mathcal{S}_{m+1, (-1)^{n-m-1}\delta}^{\mathrm{spin}}\) (\(\delta \in \{+, -\}\) in type \(D_n\), omitted in type \(B_n\)). When \(l = 1\) in type \(B_n\) (\(m = n - 1\)), \(\mathcal{S}_n^{\mathrm{spin}} = \mathcal{U}^{((1/2)^n)}\) is the spinor line bundle on \(\mathrm{OGr}(n, 2n+1)\) with empty residual weight; tensoring \(\pi_n^* \mathcal{S}_n^{\mathrm{spin}}\) with \(\mathcal{W}_{n-1}((a))\) yields \(\mathcal{U}_{\mathrm{OFl}}^{((1/2 - \epsilon)^{n-1};\; a - 1/2)}\), whose \(B_1\)-weight \(a - \frac{1}{2} \ge 0\) is already dominant in degree \(0\), proving (1) after twisting by \(\mathcal{O}_{Y_{n-1}}(-H_{n-1})\). For all other cases (\(l \ge 2\)), the pullback \(\pi_{m+1}^* \mathcal{S}_{m+1, \delta}^{\mathrm{spin}}\) is the \textbf{irreducible} \(L_{m, m+1}\)-homogeneous bundle \(\mathcal{U}_{\mathrm{OFl}}^{((1/2)^m;\; 1/2;\; (1/2)^{l-2}, \pm 1/2)}\) (with \(+\frac{1}{2}\) in the last coordinate in type \(B_n\)). Tensoring with \(\mathcal{W}_m(\hat{\mu}) = \mathcal{U}_{\mathrm{OFl}}^{((-\epsilon)^m;\; a - 1;\; \bar{\mu})}\) yields a direct sum of irreducible \(L_{m, m+1}\)-bundles \(\mathcal{U}_{\mathrm{OFl}}^{((1/2 - \epsilon)^m;\; a - 1/2;\; \bar{\eta})}\), where every \(\mathrm{Spin}(N - 2m - 2)\)-dominant summand \(\bar{\eta}\) satisfies \(|\bar{\eta}_1| \le a + \frac{1}{2}\) (using absolute value to cover \(l = 2\) in type \(D_n\), where \(\mathrm{Spin}(2) \cong \mathbb{G}_m\) and \(\bar{\eta}_1\) may be negative).
+
+Apply Theorem 2.2 along \(p\): the first coordinate of \(\zeta + \rho\) is \(\zeta_1 + \rho_1 = (a - \frac{1}{2}) + \rho_1 = (a + \frac{1}{2}) + \rho_2\). If \(|\bar{\eta}_1| = a + \frac{1}{2}\), then \(|\zeta_2 + \rho_2| = |\bar{\eta}_1 + \rho_2|\) equals \(a + \frac{1}{2} + \rho_2 = \zeta_1 + \rho_1\) (note that \(\rho_2 = 0\) when \(l = 2\) in type \(D_n\), so \(|\bar{\eta}_1 + 0| = a + \frac{1}{2} = \zeta_1 + \rho_1\) in both signs \(\bar{\eta}_1 = \pm(a + \frac{1}{2})\)), causing an exact collision that annihilates \(R^\bullet p_*\). Otherwise \(|\bar{\eta}_1| \le a - \frac{1}{2}\), so \(\zeta = (a - \frac{1}{2}; \bar{\eta})\) is already \(\mathrm{Spin}(N - 2m)\)-dominant in degree \(0\) with first weight \(\rho'_1 = a - \frac{1}{2}\). Twisting by the integer line bundle \(\mathcal{O}_{Y_m}(-H_m)\) shifts the \(\mathcal{U}_m^\vee\)-weight from \((\frac{1}{2} - \epsilon)^m\) to \((-\frac{1}{2} - \epsilon)^m\), proving (1).
+
+\textbf{Proof of (2).} For \(r = K = \mathrm{rk}(\mathcal{Q}_{N-m-1})\), we have \(\Lambda^K \mathcal{Q}_{N-m-1} = \det(\mathcal{Q}_{N-m-1}) = \mathcal{U}_{\mathrm{OFl}}^{(1^m;\; 1;\; 0^{l-1})}\). Tensoring with \(\mathcal{W}_m(\hat{\mu})\) gives \(\mathcal{U}_{\mathrm{OFl}}^{((1 - \epsilon)^m;\; a;\; \bar{\mu})}\), which is already dominant with orthogonal weight \((a, \bar{\mu}) = \hat{\mu}\); applying \(R^\bullet p_*\) and twisting by \(\mathcal{O}_{Y_m}(-H_m)\) yields \(\mathcal{U}_{Y_m}^{((-\epsilon)^m;\; \hat{\mu})}[0]\).
+
+Crucially, \(r = K - 1\) has parity opposite to \(K\) and is absent from \(\mathcal{M}_{m+1, 0}^\vee(H_{m+1})\). For every remaining \(r \le K - 2\) (\(r \equiv K \pmod 2\)), the exact sequence (4.1) gives a left Koszul resolution
+\[0 \longrightarrow \mathcal{L}^{-r} \longrightarrow p^* \mathcal{Q}_{N-m} \otimes \mathcal{L}^{-(r-1)} \longrightarrow \dots \longrightarrow p^* \Lambda^r \mathcal{Q}_{N-m} \longrightarrow \Lambda^r \mathcal{Q}_{N-m-1} \longrightarrow 0,\]
+in which the term with \(\mathcal{L}^{-j}\) (\(0 \le j \le r\)) sits in cohomological degree \(-j\) (shift \([+j]\)). Tensoring with \(\mathcal{W}_m(\hat{\mu})\), applying \(R^\bullet p_*\), and twisting by \(\mathcal{O}_{Y_m}(-H_m)\), the \(j\)-th term yields \(\Lambda^{r - j} \mathcal{Q}_{N-m}(-H_m) \otimes R^\bullet p_*\big(\mathcal{U}_{\mathrm{OFl}}^{((-\epsilon)^m;\; a - 1 - j;\; \bar{\mu})}\big)[+j]\) in the refined filtration. Let \(\zeta^{(j)} := (a - 1 - j,\; \bar{\mu})\) (for \(l = 1\) in type \(B_n\), \(\bar{\mu}\) is empty and \(\zeta^{(j)} = (a - 1 - j)\)). Since \(\zeta^{(j)}_1 = a - 1 - j\) and \(0 \le j \le K - 2 = 2l + 2e + m - 3\), we have
+\[\zeta^{(j)}_1 + \rho_1 \;=\; (a - 1 - j) + (l - 1 + e) \;=\; (l - 1 + e + a) - 1 - j.\]
+Compare \(|\zeta^{(j)}_1 + \rho_1|\) with \(\rho_1 + a = l - 1 + e + a\):
+
+\begin{itemize}
+\item
+  For \(j = K - 2 = 2l + 2e + 2a - 3\) (which occurs only when \(r = K - 2\) and \(j = K - 2\), giving \(q = r - j = 0\)):
+  \[\zeta^{(K-2)}_1 + \rho_1 \;=\; -(l - 1 + e + a) \;=\; -(\hat{\mu}_1 + \rho_1).\]
+  By Theorem 2.2, \(\sigma\) has length \(d = 2l - 1 = N - 2m - 2\) in type \(B_l\) (including \(l = 1\), where \(d = 1\)) and \(d = 2l - 2 = N - 2m - 2\) in type \(D_l\), producing unplaced direct image \(\mathcal{U}_{Y_m}^{((-1 - \epsilon)^m;\; \hat{\mu}^{\mathrm{flip}})}[-d]\) and placed filtration shift \([j - d] = [(N - m - 3) - (N - 2m - 2)] = [m - 1]\).
+\item
+  For every \(0 \le j \le K - 3\), we have \(-(\rho_1 + a - 1) \le \zeta^{(j)}_1 + \rho_1 \le \rho_1 + a - 1\), so \(|\zeta^{(j)}_1 + \rho_1| \le \rho_1 + a - 1\). Since \(|\bar{\mu}_i + \rho_{i+1}| \le a + \rho_2 = \rho_1 + a - 1\) (empty condition if \(l = 1\)), every entry of \(|\zeta^{(j)} + \rho|\) is at most \(\rho_1 + a - 1\), forcing any non-zero BBW output \(\nu\) to satisfy \(|\nu_1| \le a - 1\) (hence empty when \(m = 1\), where \(a - 1 = -\frac{1}{2} < 0\)), with placed filtration shift \([j - d_j]\). This proves (2).
+\end{itemize}
+
+\textbf{Proof of (3).} When \(t = 0\), we have \(m = k\) and \(K - 2 = N - k - 3\), so \(q = r - j \le K - 2 = N - k - 3\) automatically for all intermediate pieces. Now suppose \(t \ge 1\) and \(\hat{\mu} = (a^t, \mu)\) with \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\), so \(\bar{\mu} = (a^{t-1}, \mu)\). Compute \(\zeta^{(j)}_1 + \rho_1 = a + \rho_1 - 1 - j = a + \rho_{j + 2}\) for \(0 \le j \le t - 1\):
+
+\begin{itemize}
+\tightlist
+\item
+  For \(0 \le j \le t - 2\) (empty when \(t = 1\)): position \(j + 2\) of \(\zeta^{(j)}\) lies in the block \(a^{t-1}\) of \(\bar{\mu}\), so \(\zeta^{(j)}_{j+2} + \rho_{j+2} = a + \rho_{j+2} = \zeta^{(j)}_1 + \rho_1\), causing an exact collision and hence \(R^\bullet p_* = 0\).
+\item
+  For \(j = t - 1\): \(\zeta^{(t-1)}_1 + \rho_1 = a + \rho_{t + 1}\):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    If \(\mu_1 = a\), then \(\zeta^{(t-1)}_{t+1} + \rho_{t+1} = a + \rho_{t+1} = \zeta^{(t-1)}_1 + \rho_1\) collides as well, so \(R^\bullet p_* = 0\). Therefore every non-zero intermediate piece has \(j \ge t\), yielding \(q = r - j \le (K - 2) - t = N - k - 3\).
+  \item
+    If \(\mu_1 \le a - 1\) (and \(m \ge 2\)): when \(t = 1\), \(j = 0\) and \(\zeta^{(0)} = (a - 1, \mu)\) is dominant, so \(\zeta^{(0)} + \rho\) is strictly dominant (no preceding entries to cross, \(d = 0\), placed shift \([0 - 0] = [0]\)). When \(t \ge 2\), \(\zeta^{(t-1)}_1 + \rho_1 = (a - 1) + \rho_t\) lies strictly between \(\zeta^{(t-1)}_t + \rho_t = a + \rho_t\) and \(|\zeta^{(t-1)}_{t+1} + \rho_{t+1}| \le (a - 1) + \rho_{t+1}\), so sorting shifts positions \(2, \dots, t\) left by \(1\) (each decreasing from \(a\) to \(a - 1\)), places \((a - 1) + \rho_t\) at position \(t\), and leaves \(\mu\) unchanged, giving unplaced fiber cohomology \(\mathcal{U}_{Y_m}^{((-\epsilon)^m;\; (a-1)^t, \mu)}[-(t-1)]\) (\(d = t - 1\)) and placed filtration shift \([j - d] = [(t-1) - (t-1)] = [0]\). For \(r = K - 2\) this yields the unique boundary piece \(q = (K - 2) - (t - 1) = N - k - 2\); for all \(r \le K - 4\) or \(j \ge t\), we have \(q = r - j \le N - k - 3\). \qedhere
+  \end{itemize}
+\end{itemize}
+\end{proof}
+
+\subsection{\texorpdfstring{Base Case \(t = 0\) (for \(k \ge 2\))}{Base Case t = 0 (for k >= 2)}}
+
+When \(k = 1\), \(X = \mathrm{OGr}(1, V) = Q^{N-2}\) is a smooth \((N-2)\)-dimensional quadric and the \cite[{Theorem 9.1}]{KP16} collection \(\langle \mathcal{A}_0, \mathcal{A}_{1/2}, \mathcal{A}_1, \dots, \mathcal{A}_{N-3} \rangle = \langle \mathcal{O}, \mathcal{S}_1^{\mathrm{spin}}, \mathcal{O}(1), \dots, \mathcal{O}(N-3) \rangle\) (with both half-spinor bundles in \(\mathcal{A}_{1/2}\) in type \(D_n\)) is Kapranov's full exceptional collection \cite{Kap88} in the normalization of \cite[{Example 2.3}]{Kuz08}, so Theorem 1.2 is already known for \(k = 1\). Throughout Sections 4.2--5, we assume \(2 \le k \le n + 2e - 2\), so the blocks \(\mathcal{A}_0, \mathcal{A}_{1/2}, \mathcal{A}_1, \mathcal{A}_{3/2}\) all exist.
+
+\begin{stmt}{Proposition 4.2}[{Base Case \(t = 0\)}]
+\emph{On \(X = \mathrm{OGr}(k, V)\) (\(2 \le k \le n + 2e - 2\)), let \(\mathcal{D}_0 := \langle \mathcal{A}_0, \mathcal{A}_{1/2}, \mathcal{A}_1, \mathcal{A}_{3/2} \rangle\). Then}
+\[\mathcal{A}_0(1),\quad \mathcal{A}_{1/2}(1),\quad \tilde{\mathcal{A}}_1,\quad \tilde{\mathcal{A}}_{3/2} \;\subset\; \mathcal{D}_0.\]
+\end{stmt}
+
+\begin{proof}
+Throughout Sections 4.2--4.3, since we test membership in triangulated subcategories (closed under all shifts), we suppress cohomological shifts on graded filtration pieces. We first prove \(\mathcal{A}_0(1), \mathcal{A}_{1/2}(1) \subset \mathcal{D}_0\). Set \(a := k/2\) and \(\epsilon := a - \lfloor a \rfloor \in \{0, \frac{1}{2}\}\).
+
+\begin{itemize}
+\tightlist
+\item
+  If \(k\) is even (\(\epsilon = 0\)), then \(a_{1/2} = (k-2)/2 + \frac{1}{2} = a_{3/2}\), so \(\mathcal{A}_{1/2}(1) \subset \mathcal{A}_{3/2} \subset \mathcal{D}_0\) trivially. For \(\mathcal{A}_0(1)\), any generator with \(\mu_1 < k/2\) already lies in \(\mathcal{A}_1\); for \(\mu_1 = k/2\), apply the duality functor \((-)^\vee\) to the object \(\mathcal{C}_k(\mu)\) of Theorem 4.1 on \(Y_k = X\) (\(t = 0\), \(a = k/2\), \(\epsilon = 0\)):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    LHS dualizes to constituents \(\mathcal{U}^{((1/2)^k;\; (\rho')^*)} \in \mathcal{A}_{1/2}\) (since \((\rho')^*_1 \le a - \frac{1}{2} = a_{1/2}\));
+  \item
+    Top piece dualizes to \(\mathcal{U}^{(0^k;\; \mu^*)} \in \mathcal{A}_0\);
+  \item
+    Bottom endpoint dualizes to \(\mathcal{U}^{(1^k;\; (\mu^{\mathrm{flip}})^*)}\) (as \(\mu\) varies over all weights with \(\mu_1 = k/2\), this covers every generator of \(\mathcal{A}_0(1)\) with inner weight \(k/2\));
+  \item
+    Every intermediate piece dualizes to \(\Lambda^q \mathcal{Q}_{N-k}^\vee(H_k) \otimes \mathcal{U}^{(0^k;\; \nu^*)}\) with \(q \le N - k - 3\) and \(\nu_1 \le a - 1 = a_1\). Its right Koszul resolution \(0 \to \Lambda^q \mathcal{Q}_{N-k}^\vee(1) \to \Lambda^q V^\vee(1) \to \dots \to S^q \mathcal{U}_k^\vee(1) \to 0\) has terms \(S^i \mathcal{U}_k^\vee(1) \otimes \Sigma_{\mathrm{SO}}^{\nu^*} \mathcal{S}_{N-2k}\) (\(0 \le i \le q \le N - k - 3\)), all of which have first weight \(i + 1 \le N - k - 2\) and tail \(1\), lying in \(\mathcal{A}_1\).
+    Thus \(\mathcal{A}_0(1) \subset \langle \mathcal{A}_0, \mathcal{A}_{1/2}, \mathcal{A}_1 \rangle \subset \mathcal{D}_0\).
+  \end{itemize}
+\item
+  If \(k\) is odd (\(\epsilon = \frac{1}{2}\)), then \(a_0 = (k-1)/2 = a_1\), so \(\mathcal{A}_0(1) \subset \mathcal{A}_1 \subset \mathcal{D}_0\) trivially. For \(\mathcal{A}_{1/2}(1)\), any generator with \(\mu_1 \le k/2 - 1 = a_{3/2}\) already lies in \(\mathcal{A}_{3/2}\); for \(\mu_1 = k/2\), apply \((-)^\vee\) to \(\mathcal{C}_k(\mu)\) (Theorem 4.1 with \(m = k\), \(t = 0\), \(\epsilon = \frac{1}{2}\)):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    LHS dualizes to constituents \(\mathcal{U}^{(1^k;\; (\rho')^*)} \in \mathcal{A}_1\) (since \(-\frac{1}{2} - \epsilon = -1\) and \((\rho')^*_1 \le a - \frac{1}{2} = a_1\));
+  \item
+    Top piece dualizes to \(\mathcal{U}^{((1/2)^k;\; \mu^*)} \in \mathcal{A}_{1/2}\);
+  \item
+    Bottom endpoint dualizes to \(\mathcal{U}^{((3/2)^k;\; (\mu^{\mathrm{flip}})^*)}\) (covering all targets in \(\mathcal{A}_{1/2}(1)\) with inner weight \(k/2\));
+  \item
+    Every intermediate piece dualizes to \(\Lambda^q \mathcal{Q}_{N-k}^\vee(H_k) \otimes \mathcal{U}^{((1/2)^k;\; \nu^*)}\) with \(q \le N - k - 3\) and \(\nu_1 \le a - 1 = a_{3/2}\), whose right Koszul resolution has terms \(S^i \mathcal{U}_k^\vee \otimes \mathcal{U}^{((3/2)^k;\; \nu^*)}\) (\(0 \le i \le N - k - 3\)), lying entirely in \(\mathcal{A}_{3/2}\).
+    Thus \(\mathcal{A}_{1/2}(1) \subset \langle \mathcal{A}_{1/2}, \mathcal{A}_1, \mathcal{A}_{3/2} \rangle \subset \mathcal{D}_0\).
+  \end{itemize}
+\end{itemize}
+
+Next we prove \(\tilde{\mathcal{A}}_1, \tilde{\mathcal{A}}_{3/2} \subset \mathcal{D}_0\) (uniformly for both parities of \(k\)) via Proposition 2.4(1) directly on \(X = \mathrm{OGr}(k, V)\). Let \(\tau \in \{0, \frac{1}{2}\}\) (corresponding to \(T = 1 + \tau \in \{1, \frac{3}{2}\}\)) and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a_T}\) (so \(a_1 = \lfloor(k-1)/2\rfloor\), \(a_{3/2} = \lfloor(k-2)/2\rfloor + \frac{1}{2}\)). Take the even-parity Clifford filtration \(\mathcal{M}_{k, 0}\) on \(X\) (graded pieces \(\Lambda^{2s} \mathcal{Q}_{N-k}\), \(0 \le 2s \le N - k\)), and tensor by the honest \(\mathrm{Spin}(V)\)-equivariant bundle \(\mathcal{U}^{(\tau^k;\; \mu)}\):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{LHS:} In \(D^b(X)\), \(\mathcal{M}_{k, 0} \otimes \mathcal{U}^{(\tau^k;\; \mu)}\) is a direct sum of summands \(\mathcal{U}^{((\tau + 1/2)^k;\; \eta)}\) with \(\eta_1 \le a_T + \frac{1}{2}\). For \(\tau = 0\) (\(T = 1\)), \(\tau + \frac{1}{2} = \frac{1}{2}\) and \(a_1 + \frac{1}{2} = a_{1/2}\), so LHS \(\in \mathcal{A}_{1/2} \subset \mathcal{D}_0\). For \(\tau = \frac{1}{2}\) (\(T = \frac{3}{2}\)), \(\tau + \frac{1}{2} = 1\) and \(a_{3/2} + \frac{1}{2} = a_0\), so LHS \(\in \mathcal{A}_0(1) \subset \mathcal{D}_0\) (just proved).
+\item
+  \textbf{Piece \(2s = 0\):} \(\mathcal{U}^{(\tau^k;\; \mu)} \in \mathcal{A}_0\) (if \(\tau = 0\)) or \(\mathcal{A}_{1/2}\) (if \(\tau = \frac{1}{2}\)).
+\item
+  \textbf{Pieces \(2s \ge 4\):} \(\Lambda^{2s} \mathcal{Q}_{N-k} \otimes \mathcal{U}^{(\tau^k;\; \mu)} \cong \Lambda^{N - k - 2s} \mathcal{Q}_{N-k}^\vee \otimes \mathcal{U}^{((1 + \tau)^k;\; \mu)}\) has \(N - k - 2s \le N - k - 4\), so its right Koszul resolution uses \(S^i \mathcal{U}_k^\vee \otimes \mathcal{U}^{((1 + \tau)^k;\; \mu)}\) (\(i \le N - k - 4\)), lying entirely in \(\mathcal{A}_T\).
+\item
+  \textbf{Piece \(2s = 2\) (unique remaining piece):} \(\Lambda^2 \mathcal{Q}_{N-k} \otimes \mathcal{U}^{(\tau^k;\; \mu)} \cong \Lambda^{N - k - 2} \mathcal{Q}_{N-k}^\vee \otimes \mathcal{U}^{((1 + \tau)^k;\; \mu)}\). Its right Koszul resolution has top term \(S^{N - k - 2} \mathcal{U}_k^\vee \otimes \mathcal{U}^{((1 + \tau)^k;\; \mu)}\) (the exact extra generator of \(\tilde{\mathcal{A}}_T\) with first weight \(N - k - 2 + T\)) and all other terms in \(\mathcal{A}_T\).
+  Thus \(\tilde{\mathcal{A}}_1, \tilde{\mathcal{A}}_{3/2} \subset \mathcal{D}_0\). \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{\texorpdfstring{Matched-Parity Induction Step (\(1 \le t \le k - 1\))}{Matched-Parity Induction Step (1 <= t <= k-1)}}
+
+For \(1 \le t \le k - 1\) (with \(2 \le k \le n + 2e - 2\)), define the ambient subcategories available at step \(t\):
+\[\begin{aligned}
+\mathcal{D}_t^{\mathrm{even}} &\;:=\; \big\langle \mathcal{A}_0(1), \dots, \mathcal{A}_{t-1}(1),\; \tilde{\mathcal{A}}_t,\; \mathcal{A}_{t+1},\; \mathcal{A}_{1/2}(1), \dots, \mathcal{A}_{t-1/2}(1),\; \tilde{\mathcal{A}}_{t+1/2} \big\rangle && (k - t \text{ even}), \\
+\mathcal{D}_t^{\mathrm{odd}} &\;:=\; \big\langle \mathcal{A}_0(1), \dots, \mathcal{A}_{t-1}(1),\; \tilde{\mathcal{A}}_t,\; \tilde{\mathcal{A}}_{t+1},\; \mathcal{A}_{1/2}(1), \dots, \mathcal{A}_{t-1/2}(1),\; \tilde{\mathcal{A}}_{t+1/2},\; \mathcal{A}_{t+3/2} \big\rangle && (k - t \text{ odd}),
+\end{aligned} \tag{4.2}\]
+with the convention \(\mathcal{A}_{k + 1/2} = 0\) and \(\mathcal{A}_k\) replaced by \(\mathcal{A}_{\ge k}\) when \(t = k - 1\). Notice that in \(\mathcal{D}_t^{\mathrm{odd}}\), the enlarged integer block \(\tilde{\mathcal{A}}_{t+1}\) is included --- we will prove in Section 5 (before invoking Proposition 4.3 for odd \(k - t\)) that \(\tilde{\mathcal{A}}_{t+1}\) depends only on untwisted \(\mathcal{A}_{t+1/2}\) and lower blocks, never on \(\mathcal{A}_{t+1/2}(1)\).
+
+\begin{stmt}{Proposition 4.3}[{Matched-Parity Absorption}]
+\emph{Let \(2 \le k \le n + 2e - 2\), \(1 \le t \le k - 1\), and \(m = k - t\).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{If \(m = k - t\) is even, then \(\mathcal{A}_t(1), \tilde{\mathcal{A}}_{t+1} \subset \mathcal{D}_t^{\mathrm{even}}\).}
+\item
+  \emph{If \(m = k - t\) is odd, then \(\mathcal{A}_{t+1/2}(1) \subset \mathcal{D}_t^{\mathrm{odd}}\), and if moreover \(m \ge 3\) (i.e.~\(t \le k - 2\)), then \(\tilde{\mathcal{A}}_{t+3/2} \subset \mathcal{D}_t^{\mathrm{odd}}\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Set \(a := m/2\), \(\epsilon := a - \lfloor a \rfloor \in \{0, \frac{1}{2}\}\) (\(\epsilon = 0\) for even \(m\); \(\epsilon = \frac{1}{2}\) for odd \(m\)), and \(T_0 := t + \epsilon\). For any \(\lambda \in \mathrm{YD}_t^{w_t}\) (\(w_t = N - k - 2 - t\)), note that \(\lambda + 1 - a + \epsilon \in \mathbb{Z}^t\) is an \textbf{integer} dominant \(\mathrm{GL}_t\)-weight and \(t \in \mathbb{Z}\) is an integer; define the contravariant exact functor \(\Psi_\lambda : D^b(Y_m)^{\mathrm{op}} \to D^b(X)\) by
+\[\Psi_\lambda(F) \;:=\; \Big(R^\bullet q_{t*}\big(\Sigma^{\lambda + 1 - a + \epsilon}(\mathcal{U}_k/\mathcal{U}_m) \otimes p_t^* F\big)\Big)^\vee \otimes \mathcal{O}_X(t), \tag{4.3}\]
+where \(p_t, q_t\) are the projections of \(\mathrm{OFl}(m, k; V)\) from (3.1). Note that in \((\mathcal{U}_k/\mathcal{U}_m)^\vee\)-coordinates, \(\Sigma^{\lambda + 1 - a + \epsilon}(\mathcal{U}_k/\mathcal{U}_m)\) has weight \((a - \epsilon - \lambda_t - 1, \dots, a - \epsilon - \lambda_1 - 1) \in \mathbb{Z}^t\).
+
+Apply \(\Psi_\lambda\) to the Clifford-staircase filtration \(\mathcal{C}_m(\hat{\mu})\) of Theorem 4.1 on \(Y_m\) for \(\hat{\mu} = (a^t, \mu)\) (\(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\)), and evaluate every piece via Lemma 2.3(1) and Theorem 2.1(2):
+
+\begin{itemize}
+\item
+  \textbf{Top piece} \(F = \mathcal{U}_{Y_m}^{((-\epsilon)^m;\; \hat{\mu})}\): branching gives \(\mathcal{U}_m^\vee\)-weight \((-\epsilon)^m\) and \((\mathcal{U}_k/\mathcal{U}_m)^\vee\)-weights \(g = (g_1 \ge \dots \ge g_t)\) of integrality \(\epsilon\) with \(-\lambda_{t+1-i} - 1 - \epsilon \le g_i \le m - 1 - \epsilon - \lambda_{t+1-i}\) and inner weight \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\). Applying Theorem 2.1(2) to \(((-\epsilon)^m; g; \eta)\), the first \(m\) entries of \(\eta_{\mathrm{GL}_k}\) are \(\{t - \epsilon, t + 1 - \epsilon, \dots, k - 1 - \epsilon\}\), while \(g_1 + (t - 1) \le m + t - 2 - \epsilon = k - 2 - \epsilon < k - 1 - \epsilon\). Thus every \(g\) with \(g_1 \ge 1 - \epsilon\) collides and vanishes. Only \(g_1 \le -\epsilon\) survives (already dominant in degree \(0\)); dualizing and shifting by \(+t\) gives outer weights \((-g_t + t, \dots, -g_1 + t, (t + \epsilon)^m)\) with \(-g_t + t \le \lambda_1 + 1 + t + \epsilon \le N - k - 1 + \epsilon\) and tail \(T_0 = t + \epsilon\), i.e., \textbf{entirely inside \(\tilde{\mathcal{A}}_{t+\epsilon}\)}.
+\item
+  \textbf{LHS} \(F = \mathcal{U}_{Y_m}^{((-1/2 - \epsilon)^m;\; \rho')}\) (\(\rho'_1 \le a - \frac{1}{2}\)): branching gives \(\mathcal{U}_m^\vee\)-weight \((-\frac{1}{2} - \epsilon)^m\) and \(g_i\) of integrality \(\frac{1}{2} - \epsilon\) in \([-\lambda_{t+1-i} - \frac{1}{2} - \epsilon,\; m - \frac{3}{2} - \epsilon - \lambda_{t+1-i}]\) with inner weight \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a - 1/2}\). The first \(m\) entries of \(\eta_{\mathrm{GL}_k}\) are \(\{t - \frac{1}{2} - \epsilon, \dots, k - \frac{3}{2} - \epsilon\}\), while \(g_1 + (t - 1) \le k - \frac{5}{2} - \epsilon\), so every \(g_1 \ge \frac{1}{2} - \epsilon\) collides and vanishes. Only \(g_1 \le -\frac{1}{2} - \epsilon\) survives (dominant in degree \(0\)); dualizing and shifting by \(+t\) gives outer weights \((-g_t + t, \dots, -g_1 + t, (T_0 + \frac{1}{2})^m)\) with first weight \(\le \lambda_1 + \frac{1}{2} + T_0 \le N - k - \frac{3}{2} + \epsilon\) and tail \(T_0 + \frac{1}{2}\):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    When \(m\) is even (\(\epsilon = 0\), \(T_0 = t\)): tail \(= t + \frac{1}{2}\), first weight \(\le N - k - \frac{3}{2} < N - k - \frac{1}{2}\), inner \(\le a - \frac{1}{2} = a_{t+1/2}\), so \textbf{entirely inside \(\mathcal{A}_{t+1/2} \subset \tilde{\mathcal{A}}_{t+1/2} \subset \mathcal{D}_t^{\mathrm{even}}\)}.
+  \item
+    When \(m\) is odd (\(\epsilon = \frac{1}{2}\), \(T_0 = t + \frac{1}{2}\)): tail \(= t + 1\), first weight \(\le N - k - 1\), inner \(\le a - \frac{1}{2} = a_{t+1}\), so \textbf{entirely inside \(\tilde{\mathcal{A}}_{t+1} \subset \mathcal{D}_t^{\mathrm{odd}}\)}.
+  \end{itemize}
+\item
+  \textbf{Bottom endpoint} \(F = \mathcal{U}_{Y_m}^{((-1 - \epsilon)^m;\; \hat{\mu}^{\mathrm{flip}})}\): branching gives \(\mathcal{U}_m^\vee\)-weight \((-1 - \epsilon)^m\) and \(g_i\) of integrality \(\epsilon\) in \([-\lambda_{t+1-i} - 1 - \epsilon,\; m - 1 - \epsilon - \lambda_{t+1-i}]\). Since the first \(m\) entries of \(\eta_{\mathrm{GL}_k}\) are \(\{t - 1 - \epsilon, \dots, k - 2 - \epsilon\}\) and \(g_1 + (t - 1) \le k - 2 - \epsilon\), every \(g_1 \ge -\epsilon\) collides and vanishes. Only \(g_1 \le -1 - \epsilon\) survives (dominant in degree \(0\)), giving outer weights \((-g_t + t, \dots, -g_1 + t, (T_0 + 1)^m)\) with \(-g_i + t \le \lambda_{t+1-i} + T_0 + 1\). Writing each surviving outer weight as \(\lambda' + (T_0 + 1)^k\) with \(\lambda' \in \mathrm{YD}_t^{w_t}\), Lemma 2.3(2) implies that the unique maximal-size outer term is \((\lambda + (T_0 + 1)^k;\; \tilde{\mu}^*)\) with multiplicity \(1\), where \(\tilde{\mu} := \mu\) in type \(B_n\) and \(\tilde{\mu} := (\mu_1, \dots, \mu_{n-k-1}, (-1)^{t+1} \mu_{n-k})\) in type \(D_n\) (a bijection on the set of weights in \(\mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\) with fixed first entry \(\mu_1\)), and every other surviving term has strictly smaller outer diagram size \(|\lambda'| < |\lambda|\) (with inner weight \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\)).
+\item
+  \textbf{Intermediate pieces} \(F = \Lambda^q \mathcal{Q}_{N-m}(-H_m) \otimes \mathcal{U}_{Y_m}^{((-\epsilon)^m;\; \nu)}\) (\(\nu_1 \le a - 1\); note that when \(m = 1\), \(a = \frac{1}{2}\) so \(\mathrm{YD}_{n-1}^{\mathrm{Spin}, a - 1} = \emptyset\) and no intermediate pieces occur): resolve \(\Lambda^q \mathcal{Q}_{N-m}(-H_m)\) by its left Koszul resolution \(0 \to S^q \mathcal{U}_m(-H_m) \to \dots \to \Lambda^q V(-H_m) \to \Lambda^q \mathcal{Q}_{N-m}(-H_m) \to 0\). The \(i\)-th term (\(0 \le i \le q\)) has \(\mathcal{U}_m^\vee\)-weight \(((-1 - \epsilon)^{m-1}, -1 - i - \epsilon)\), and branching gives \(g_r\) of integrality \(\epsilon\) in \([-\lambda_{t+1-r} - \epsilon,\; m - 2 - \epsilon - \lambda_{t+1-r}]\) with inner weight \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a - 1}\). Adding \(\rho_{\mathrm{GL}_k}\) to \(((-1 - \epsilon)^{m-1}, -1 - i - \epsilon;\; g)\):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The first \(m - 1\) entries are \(\{t - \epsilon, \dots, k - 2 - \epsilon\}\), while \(g_1 + (t - 1) \le k - 3 - \epsilon\), so every \(g_1 \ge 1 - \epsilon\) collides and vanishes; hence \(g_1 \le -\epsilon\).
+  \item
+    Position \(m\) has \(\eta_m = t - 1 - i - \epsilon\):
+
+    \begin{itemize}
+    \item
+      If \(i = 0\): \(\eta_m = t - 1 - \epsilon\), so \(g_1 = -\epsilon\) collides too; only \(g_1 \le -1 - \epsilon\) survives, giving outer weight \((-g_t + t, \dots, -g_1 + t, (T_0 + 1)^m)\) with \(-g_t + t \le \lambda_1 + T_0 \le N - k - 2 + \epsilon\), i.e., \textbf{inside \(\mathcal{A}_{t+1+\epsilon}\)}.
+    \item
+      If \(1 \le i \le q\): \(\eta_m = t - 1 - i - \epsilon\) sorts right past some entries of \(g\) (shifting them left by \(1\), which increases their negated dual coordinates by \(+1\)) and lands at some position \(r \in [m, k]\). Dualizing and shifting by \(+t\) gives a weight \(w\) with tail \(T_0 + 1\) (height \(\le t + 1\)). When \(\eta_m = t - 1 - i - \epsilon\) sorts to position \(k\) (where \(\rho_k = 0\)), the last coordinate of the BBW output is \(dw_k = t - 1 - i - \epsilon\), so dualizing and adding \(+t\) gives
+      \[w_1 \;=\; -dw_k + t \;=\; i + 1 + \epsilon.\]
+      Moreover, \(-g_t\) shifts left (gaining \(+1\)) only if \(\eta_m = t - 1 - i - \epsilon < g_t\), i.e., \(-g_t < i + 1 + \epsilon - t\), whence \(-g_t + 1 + t \le i + 1 + \epsilon\); if instead \(r < k\), then \(dw_k = g_t\) does not shift and \(w_1 = -g_t + t \le \lambda_1 + T_0 \le N - k - 2 + \epsilon\).
+
+      \begin{itemize}
+      \tightlist
+      \item
+        Therefore, for every \(i \le N - k - 3\), we have \(w_1 \le N - k - 2 + \epsilon\), height \(\le t + 1\), tail \(T_0 + 1\), and inner weight \(\le a - 1\), which lies in \(\mathcal{A}_{t + 1 + \epsilon}\).
+      \item
+        At the unique boundary term \(q = N - k - 2\), \(i = N - k - 2\) (which by Theorem 4.1(3) occurs only when \(m \ge 2\) and \(\mu_1 \le a - 1\), with \(\nu = ((a-1)^t, \mu)\)): we have \(i + 1 + \epsilon = N - k - 1 + \epsilon = w_t + T_0 + 1\), and the unique minimal-branching subquotient \(g = (-\lambda_t - \epsilon, \dots, -\lambda_1 - \epsilon)\) (occurring with multiplicity \(1\) and exact inner weight \(\mu'^*\) where \(\mu' = \mu\) in type \(B_n\) and \(\mu' = (\mu_1, \dots, (-1)^t \mu_{n-k})\) in type \(D_n\), a bijection on \(\mathrm{YD}_{n-k}^{\mathrm{Spin}, a-1}\)) gives \(\eta_m = t - 1 - (N - k - 2) - \epsilon = -(w_t + 1) - \epsilon < -\lambda_1 - \epsilon\), so \(\eta_m\) sorts to position \(k\) and shifts every \(-\lambda_r - \epsilon\) left by \(1\), yielding the boundary target
+        \[B(\lambda, \mu'^*) \;:=\; \mathcal{U}^{((w_t, \lambda_1, \dots, \lambda_t) + (T_0 + 1)^k;\; \mu'^*)} \;\in\; \tilde{\mathcal{A}}_{t + 1 + \epsilon},\]
+        while every other surviving branching subquotient gives a weight in \(\mathcal{A}_{t + 1 + \epsilon}\) or a boundary generator \(B(\lambda', \eta)\) with \(\lambda' \in \mathrm{YD}_t^{w_t}\) of strictly smaller size \(|\lambda'| < |\lambda|\).
+      \end{itemize}
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+We now conclude by a \textbf{single ascending induction on total outer size \(S \ge 0\)} simultaneously over both families of target generators above the baseline tail \(T_0 + 1\):
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Twisted generators} \(T(\lambda, \eta) := \mathcal{U}^{(\lambda + (T_0 + 1)^k;\; \eta)}\) for \(\lambda \in \mathrm{YD}_t^{w_t}\) and \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a}\), of total outer size \(S(T(\lambda, \eta)) := |\lambda|\);
+\item
+  \emph{Boundary generators} (when \(m \ge 2\)) \(B(\kappa, \eta) := \mathcal{U}^{((w_t, \kappa) + (T_0 + 1)^k;\; \eta)}\) for \(\kappa \in \mathrm{YD}_t^{w_t}\) and \(\eta \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a - 1}\), of total outer size \(S(B(\kappa, \eta)) := w_t + |\kappa|\).
+\end{itemize}
+
+(Note that any \(T(\lambda, \eta)\) with \(\eta_1 \le a - 1\) either lies in \(\mathcal{A}_{t + 1 + \epsilon} \subset \mathcal{D}_t\) if \(\lambda_1 \le w_t - 1\), or equals \(B((\lambda_2, \dots, \lambda_t, 0), \eta)\) with identical total outer size \(w_t + \sum_{i=2}^t \lambda_i = |\lambda|\) if \(\lambda_1 = w_t\).) Moreover, since \(k \le n + 2e - 2\) and \(t \le k - 1\), we have \(w_t = N - k - 2 - t \ge N - 2k - 1 \ge 2\) in every case.
+
+Fix \(S \ge 0\) and assume every target generator of either family with total outer size \(< S\) belongs to \(\mathcal{D}_t\).
+
+\begin{itemize}
+\tightlist
+\item
+  For any \(T(\lambda, \eta)\) with \(|\lambda| = S\) and \(\eta_1 = a\): choose \(\mu\) with \(\tilde{\mu}^* = \eta\) (so \(\mu_1 = a\)) and apply \(\Psi_\lambda(\mathcal{C}_m((a^t, \mu)))\). No boundary term occurs (Theorem 4.1(3)), the top piece, LHS, and all intermediate pieces lie in \(\mathcal{D}_t\), and every non-maximal surviving term of the bottom endpoint has outer diagram \(\lambda'\) of size \(|\lambda'| < |\lambda| = S\) (hence belongs to \(\mathcal{D}_t\) by the induction hypothesis, regardless of whether its inner weight equals \(a\) or is \(\le a - 1\)). Thus \(T(\lambda, \eta) \in \mathcal{D}_t\).
+\item
+  For any \(B(\kappa, \eta)\) (with \(m \ge 2\), \(\eta_1 \le a - 1\)) of total outer size \(w_t + |\kappa| = S\): choose \(\mu\) with \(\mu'^* = \eta\) (so \(\mu_1 \le a - 1\)) and apply \(\Psi_\kappa(\mathcal{C}_m((a^t, \mu)))\). The top piece, LHS, and all \(q \le N - k - 3\) intermediate pieces lie in \(\mathcal{D}_t\); every non-maximal surviving term of the boundary piece (\(q = N - k - 2\)) has size \(w_t + |\kappa'| < w_t + |\kappa| = S\) (in \(\mathcal{D}_t\) by induction); and every surviving term of the bottom endpoint has outer diagram \(\lambda'\) of size \(|\lambda'| \le |\kappa| < w_t + |\kappa| = S\) (strictly smaller because \(w_t \ge 2\), hence already in \(\mathcal{D}_t\) by induction). Thus \(B(\kappa, \eta) \in \mathcal{D}_t\).
+\end{itemize}
+
+This proves simultaneously that \(\mathcal{A}_{t+\epsilon}(1) \subset \mathcal{D}_t\) and (when \(m \ge 2\)) \(\tilde{\mathcal{A}}_{t + 1 + \epsilon} \subset \mathcal{D}_t\).
+\end{proof}
+
+\section{\texorpdfstring{Koszul--Clifford Elimination and Unmatched-Parity Absorption}{Koszul--Clifford Elimination and Unmatched-Parity Absorption}}
+
+Throughout Section 5, assume \(2 \le k \le n + 2e - 2\) and \(1 \le t \le k - 1\). We now absorb the unmatched-parity big blocks
+\[\begin{cases} \tilde{\mathcal{A}}_{t+1} \quad (\text{and hence } \mathcal{A}_t(1) \subset \tilde{\mathcal{A}}_{t+1}) & \text{when } k - t \text{ is odd } (1 \le t \le k - 1), \\ \tilde{\mathcal{A}}_{t+3/2} \quad (\text{and hence } \mathcal{A}_{t+1/2}(1) \subset \tilde{\mathcal{A}}_{t+3/2}) & \text{when } k - t \text{ is even } (1 \le t \le k - 2). \end{cases}\]
+Let \(T := t + 1\) (if \(k - t\) is odd) or \(T := t + \frac{3}{2}\) (if \(k - t\) is even), set \(\tau := \mathrm{frac}(T) \in \{0, \frac{1}{2}\}\) (so \(T = t + 1 + \tau\) and \(T - 1 = t + \tau\)), and with the convention \(a_k := 0\) denote the target inner bound by \(a_{\mathrm{tgt}} := a_{t+1} = a_t = (k - t - 1)/2\) (if \(k - t\) is odd, integral) or \(a_{\mathrm{tgt}} := a_{t+3/2} = a_{t+1/2} = (k - t - 1)/2\) (if \(k - t\) is even, half-integral). Crucially, in \textbf{both} cases, \(\tau\) has the exact same integrality as \(a_{\mathrm{tgt}}\), and
+\[a_{t - 1 + \tau} \;=\; a_{\mathrm{tgt}} + 1, \qquad w_t \;=\; N - k - 2 - t.\]
+Define the available ambient category for the unmatched-parity step:
+\[\mathcal{D}_t^{\mathrm{unm}} \;:=\; \begin{cases} \big\langle \mathcal{A}_0(1), \dots, \mathcal{A}_{t-1}(1),\; \tilde{\mathcal{A}}_t,\; \mathcal{A}_{t+1},\; \mathcal{A}_{t+1/2} \big\rangle & \text{if } k - t \text{ is odd} \\ & \text{(using } \mathcal{A}_{\ge k} \text{ if } t = k - 1\text{)}, \\ \big\langle \mathcal{A}_{1/2}(1), \dots, \mathcal{A}_{t-1/2}(1),\; \tilde{\mathcal{A}}_{t+1/2},\; \mathcal{A}_{t+3/2},\; \mathcal{A}_t(1) \big\rangle & \text{if } k - t \text{ is even}. \end{cases} \tag{5.1}\]
+Observe that when \(k - t\) is odd, \(\mathcal{D}_t^{\mathrm{unm}}\) uses \textbf{only} untwisted \(\mathcal{A}_{t+1/2} \subset \mathcal{A}\) (not \(\mathcal{A}_{t+1/2}(1)\)), whereas when \(k - t\) is even, \(\mathcal{D}_t^{\mathrm{unm}}\) uses \(\mathcal{A}_t(1)\) (already established by Proposition 4.3(1)).
+
+\subsection{\texorpdfstring{Failure of the Symplectic Secondary Staircase and the Exact Orthogonal Koszul Complex \(E_b^\bullet\)}{Failure of the Symplectic Secondary Staircase and the Exact Orthogonal Koszul Complex E(b)}}
+
+First we explain why the symplectic secondary staircase complexes \(H_2^{(2n-2, b)}\) of \cite{Nov24,GN25} cannot be transplanted with their required differentials onto \(\mathrm{OGr}(2, V)\).
+
+\begin{stmt}{Proposition 5.1}[{Obstruction to Symplectic Secondary Staircases on \(\mathrm{OGr}(2, V)\)}]
+\emph{On any non-maximal orthogonal Grassmannian \(\mathrm{OGr}(2, V)\) (so \(N \ge 7\), whence \(\mathrm{rk}(\mathcal{S}_{N-4}) = N - 4 \ge 3\)), for \(b = 2\) we have \(\mathrm{Hom}_{G}\big(K_2^{(1, -1)}, K_2^{(2, 0)}\big) = 0\). Consequently, no \(G\)-equivariant complex \(K_2^{(0, -b)} \to K_2^{(1, 1-b)} \to \dots \to K_2^{(b, 0)}\) with the required non-zero final differential (and hence no exact complex realizing the cohomology of \cite[{Theorem 1.1}]{Nov24}) exists at \(b = 2\) on \(\mathrm{OGr}(2, V)\).}
+\end{stmt}
+
+\begin{proof}
+Under \(\mathrm{Coh}_G(\mathrm{OGr}(2, V)) \simeq \mathrm{Rep}(P_2)\), choose a hyperbolic basis \(\{v_1, v_2, s_1, \dots, s_{N-4}, u_1, u_2\}\) of \(V\) with \(U_2 = \mathrm{span}(v_1, v_2)\), \(q(v_i, u_j) = \delta_{ij}\), \(q(s_a, s_b) = \delta_{ab}\), and dual basis \(\{v^1, v^2, s^1, \dots, s^{N-4}, u^1, u^2\}\) of \(V^\vee\) (so \(Q_{N-2}^\vee = \mathrm{span}(u^1, u^2, s^1, \dots, s^{N-4})\), where \(\mathrm{span}(u^1, u^2) \cong U_2\) as a \(\mathrm{GL}_2\)-module). By (2.4) and Proposition 5.2 below, the fiber \(K_2^{(1, -1)} = H^0(\mathbb{P}(U_2), \mathcal{Q}_{N-1}^\vee \otimes (\mathcal{U}_2/\mathcal{U}_1))\) sits inside \(V^\vee \otimes U_2\) as the direct sum of \(Q_{N-2}^\vee \otimes U_2\) and the \(1\)-dimensional \(L_2\)-invariant line spanned by \(w_0 = v^1 \otimes v_1 + v^2 \otimes v_2\), while \(K_2^{(2, 0)} = \Lambda^2 Q_{N-2}^\vee\).
+
+As a module for the image \(\bar{L}_2 = \mathrm{GL}(U_2) \times \mathrm{SO}(S_{N-4})\) of \(L_2\) acting on these integral representations, \(Q_{N-2}^\vee \otimes U_2 = (U_2 \otimes U_2) \oplus (S_{N-4} \otimes U_2)\) while \(\Lambda^2 Q_{N-2}^\vee = \Lambda^2 U_2 \oplus (U_2 \otimes S_{N-4}) \oplus \Lambda^2 S_{N-4}\). Hence any \(P_2\)-equivariant map \(F: K_2^{(1, -1)} \to \Lambda^2 Q_{N-2}^\vee\) restricts on \(Q_{N-2}^\vee \otimes U_2\) to \(F(u^i \otimes v_j) = c_1\, u^i \wedge u^j\) and \(F(s^a \otimes v_i) = c_2\, u^i \wedge s^a\) for scalars \(c_1, c_2 \in \Bbbk\). Meanwhile, \(F(w_0) \in (\Lambda^2 Q_{N-2}^\vee)^{\bar{L}_2}\). Because \(\mathrm{GL}_2\) acts non-trivially on \(\Lambda^2 U_2\) and \(U_2 \otimes S_{N-4}\), and \(\mathrm{SO}(N-4)\) (\(N - 4 \ge 3\)) has \textbf{no} non-zero invariant \(2\)-form in \(\Lambda^2 S_{N-4}\) (unlike \(\mathrm{Sp}(2n-4)\), where \(\omega_S \in (\Lambda^2 S_{2n-4})^{\mathrm{Sp}}\) is non-zero), we have \((\Lambda^2 Q_{N-2}^\vee)^{\bar{L}_2} = 0\), forcing \(F(w_0) = 0\).
+
+Now consider the \(q\)-skew nilpotent radical element \(X \in \mathfrak{u}_2 \subset \mathfrak{p}_2\) satisfying \(X(s_a) = v_1\), \(X(u_1) = -s_a\) (and \(0\) on all other basis vectors), whose contragredient action on \(V^\vee\) satisfies \(X(v^1) = -s^a\) and \(X(s^a) = u^1\). First, \(X \cdot w_0 = -s^a \otimes v_1 \in S_{N-4} \otimes U_2\), so \(0 = X \cdot F(w_0) = F(X \cdot w_0) = -c_2\, u^1 \wedge s^a\), forcing \(c_2 = 0\). Second, acting on \(s^a \otimes v_2 \in S_{N-4} \otimes U_2\) (where \(F(s^a \otimes v_2) = 0\) since \(c_2 = 0\)) gives \(X \cdot (s^a \otimes v_2) = u^1 \otimes v_2\), whence \(0 = X \cdot F(s^a \otimes v_2) = F(u^1 \otimes v_2) = c_1\, u^1 \wedge u^2\), forcing \(c_1 = 0\). Thus \(F = 0\).
+\end{proof}
+
+We replace the symplectic family \(H_2^{(2n-2, b)}\) by the \textbf{exact orthogonal Koszul complexes} \(E_b^\bullet\) on \(\mathrm{OGr}(2, V)\) together with their canonical short exact sequences into \(K_2^{(j, j-b)}\):
+
+\begin{stmt}{Proposition 5.2}[{Exact Orthogonal Koszul Complexes \(E_b^\bullet\) on \(\mathrm{OGr}(2, V)\)}]
+\emph{On \(\mathrm{OGr}(2, V)\), for every integer \(b \ge 0\), the \(b\)-th exterior Koszul complex of the short exact sequence \(0 \to \mathcal{U}_2 \to \mathcal{Q}_{N-2}^\vee \to \mathcal{S}_{N-4} \to 0\) (from (2.1)) is an exact \(G\)-equivariant complex of vector bundles:}
+\[E_b^\bullet : \quad 0 \longrightarrow E_b^0 \longrightarrow E_b^1 \longrightarrow \dots \longrightarrow E_b^b \longrightarrow \Lambda^b \mathcal{S}_{N-4} \longrightarrow 0, \qquad E_b^j \;:=\; \Lambda^j \mathcal{Q}_{N-2}^\vee \otimes S^{b - j} \mathcal{U}_2. \tag{5.2}\]
+\emph{Moreover, for every \(b \ge 0\) and \(0 \le j \le b\), the object \(K_2^{(j, j - b)}\) of (2.4) is a pure vector bundle sitting in a canonical \(G\)-equivariant short exact sequence on \(\mathrm{Gr}(2, V)\) (and hence on \(\mathrm{OGr}(2, V)\)):}
+\[0 \longrightarrow E_b^j \longrightarrow K_2^{(j,\; j - b)} \longrightarrow E_{b - 2}^{j - 1} \longrightarrow 0 \tag{5.3}\]
+\emph{(with the convention \(E_m^r = 0\) whenever \(m < 0\), \(r < 0\), or \(r > m\)).}
+\end{stmt}
+
+\begin{proof}
+Exactness of \(E_b^\bullet\) is the standard Koszul resolution of \(\Lambda^b\) of a cokernel of a bundle injection \(\mathcal{U}_2 \hookrightarrow \mathcal{Q}_{N-2}^\vee\) (see \cite[{Proposition 2.1.6}]{Wey03}). To prove (5.3), consider the tautological short exact sequence \(0 \to \psi_2^* \mathcal{Q}_{N-2}^\vee \to \mathcal{Q}_{N-1}^\vee \to (\mathcal{U}_2 / \mathcal{U}_1)^\vee \to 0\) on \(\psi_2: \mathrm{Fl}(1, 2; V) = \mathbb{P}(\mathcal{U}_2) \to \mathrm{Gr}(2, V)\). Since \((\mathcal{U}_2/\mathcal{U}_1)^\vee\) is a line bundle, taking \(\Lambda^j\) (with \(\Lambda^{-1} = 0\) when \(j = 0\), and \(\Lambda^r = 0\) for \(r > \mathrm{rk}\)) and tensoring with \((\mathcal{U}_2/\mathcal{U}_1)^{\otimes (b - j)}\) gives the short exact sequence
+\[0 \longrightarrow \psi_2^* \Lambda^j \mathcal{Q}_{N-2}^\vee \otimes (\mathcal{U}_2/\mathcal{U}_1)^{b-j} \longrightarrow \Lambda^j \mathcal{Q}_{N-1}^\vee \otimes (\mathcal{U}_2/\mathcal{U}_1)^{b-j} \longrightarrow \psi_2^* \Lambda^{j-1} \mathcal{Q}_{N-2}^\vee \otimes (\mathcal{U}_2/\mathcal{U}_1)^{b-j-1} \longrightarrow 0.\]
+On the \(\mathbb{P}^1\)-bundle \(\psi_2: \mathbb{P}(\mathcal{U}_2) \to \mathrm{Gr}(2, V)\), the line bundle \(\mathcal{U}_2/\mathcal{U}_1\) has fiber degree \(+1\), so \(R^0 \psi_{2*}((\mathcal{U}_2/\mathcal{U}_1)^s) = S^s \mathcal{U}_2\) and \(R^{>0} \psi_{2*}((\mathcal{U}_2/\mathcal{U}_1)^s) = 0\) for all \(s \ge 0\), while \(R^\bullet \psi_{2*}((\mathcal{U}_2/\mathcal{U}_1)^{-1}) = 0\). Since \(b - j \ge 0\), we have \(b - j - 1 \ge -1\), so \(R^{>0} \psi_{2*}\) vanishes on all three terms. Applying \(\psi_{2*}\), using the projection formula and (2.4), proves both purity of \(K_2^{(j, j-b)}\) and (5.3).
+\end{proof}
+
+\subsection{\texorpdfstring{Pushforward of \(E_b^\bullet\) along \(\mathrm{OFl}(2, k; V)\)}{Pushforward of E(b) along OFl(2,k;V)}}
+
+Consider the diagram \(\mathrm{OGr}(2, V) \xleftarrow{p_{k-2}} \mathrm{OFl}(2, k; V) \xrightarrow{q_{k-2}} \mathrm{OGr}(k, V)\) (when \(k = 2\), \(p_0 = q_0 = \mathrm{id}_{\mathrm{OGr}(2, V)}\) and \(\bar{\alpha} = \emptyset\)). For any \(\bar{\alpha} \in \mathrm{YD}_{t-1}^{w_t + 1}\) (padded with \(k - 1 - t\) trailing zeros to length \(k - 2\)), define the exact functor \(\Phi_{\bar{\alpha} - 1} : D^b(\mathrm{OGr}(2, V)) \to D^b(\mathrm{OGr}(k, V))\) by
+\[\Phi_{\bar{\alpha} - 1}(E) \;:=\; R^\bullet q_{k-2*}\big(\Sigma^{\bar{\alpha} - 1}(\mathcal{U}_k / \mathcal{U}_2) \otimes p_{k-2}^* E\big).\]
+For any \(j \ge 0\), \(\gamma \in \mathrm{YD}_{k-1}\), and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a_{\mathrm{tgt}}}\), define the honest \(\mathrm{Spin}(V)\)-equivariant Type-\(A\) pushforward object on \(\mathrm{OGr}(k, V)\):
+\[X(j, \gamma; \mu) \;:=\; \Big(R^\bullet q_{k-1*}\big(\Lambda^j \mathcal{Q}_{N-1}^\vee \otimes \Sigma^\gamma(\mathcal{U}_k/\mathcal{U}_1)\big)\Big)^\vee \otimes \mathcal{U}^{((t + \tau)^k;\; \mu)} \;=\; \big(K_k^{(j,\; -\gamma_{k-1}, \dots, -\gamma_1)}\big)^\vee \otimes \mathcal{U}^{((t + \tau)^k;\; \mu)} \tag{5.4}\]
+(which vanishes for \(j > N - 1\); since \(\tau = \mathrm{frac}(T) = \mathrm{frac}(a_{\mathrm{tgt}}) = \mathrm{frac}(\mu)\), \(\mathcal{U}^{((t+\tau)^k;\, \mu)}\) is an honest \(\mathrm{Spin}(V)\)-equivariant vector bundle in both parities).
+
+Consider the Cartesian square in the diagram of partial orthogonal flags \(\mathrm{OFl}(1, 2, k; V)\) over \(\mathrm{OGr}(2, V)\), with projections \(\pi_{1,2}: \mathrm{OFl}(1, 2, k; V) \to \mathrm{OFl}(1, 2; V)\) (pulling back along \(p_{k-2}\)), \(\pi_{2,k}: \mathrm{OFl}(1, 2, k; V) \to \mathrm{OFl}(2, k; V)\) (with fiber \(\mathbb{P}(\mathcal{U}_2)\)), and \(\pi_{1,k}: \mathrm{OFl}(1, 2, k; V) \to \mathrm{OFl}(1, k; V)\) (the relative projective space \(\mathbb{P}(\mathcal{U}_k/\mathcal{U}_1)\) parameterizing \(\mathcal{U}_2/\mathcal{U}_1 \subset \mathcal{U}_k/\mathcal{U}_1\)). By flat base change along the smooth morphism \(p_{k-2}\), the projection formula, and \(q_{k-2} \circ \pi_{2,k} = q_{k-1} \circ \pi_{1,k}\), for every \(b' \ge 0\) and \(0 \le j' \le b'\) we have
+\[\Phi_{\bar{\alpha} - 1}\big(K_2^{(j',\; j' - b')}\big) \;\cong\; R^\bullet q_{k-1*}\Big(\Lambda^{j'} \mathcal{Q}_{N-1}^\vee \otimes R^\bullet \pi_{1,k*}\big(\Sigma^{\bar{\alpha} - 1}(\mathcal{U}_k/\mathcal{U}_2) \otimes (\mathcal{U}_2/\mathcal{U}_1)^{b' - j'}\big)\Big).\]
+Applying Theorem 2.1(1) (\(\mathrm{GL}_{k-1}\)-BBW) along the \(\mathbb{P}^{k-2}\)-bundle \(\pi_{1,k}: \mathbb{P}(\mathcal{U}_k/\mathcal{U}_1) \to \mathrm{OFl}(1, k; V)\) to the relative \((\mathcal{U}_k/\mathcal{U}_1)\)-weight \((\bar{\alpha} - 1;\; b' - j') := (\bar{\alpha}_1 - 1, \dots, \bar{\alpha}_{t-1} - 1, (-1)^{k - 1 - t},\; b' - j') \in \mathbb{Z}^{k-1}\) (cf.~\cite[{Lemma 6.5}]{GN25}), dualizing (which flips \([-\ell(w)]\) to \([+\ell(w)]\)), and tensoring by \(\mathcal{U}^{((t+\tau)^k;\, \mu)}\) yields directly
+\[\begin{aligned}
+\Big(\Phi_{\bar{\alpha} - 1}\big(K_2^{(j',\; j' - b')}\big)\Big)^\vee &\otimes \mathcal{U}^{((t + \tau)^k;\; \mu)} \\
+&\;\cong\; \begin{cases} X(j', \gamma; \mu)[+\ell(w)] & \text{if } (\bar{\alpha} - 1;\; b' - j') \text{ is } \mathrm{GL}_{k-1}\text{-regular} \\ & \quad \text{with BBW weight } \gamma, \\ 0 & \text{otherwise}, \end{cases}
+\end{aligned} \tag{5.5}\]
+where \(\ell(w)\) is the sorting length of \((\bar{\alpha} - 1;\; b' - j') + \rho_{\mathrm{GL}_{k-1}}\).
+
+\begin{stmt}{Lemma 5.3}[{Cohomology Absorption on \(\mathrm{OFl}(2, k; V)\)}]
+\emph{For every \(\bar{\alpha} \in \mathrm{YD}_{t-1}^{w_t + 1}\), \(b \ge 0\), and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a_{\mathrm{tgt}}}\), we have}
+\[\big(\Phi_{\bar{\alpha} - 1}(\Lambda^b \mathcal{S}_{N - 4})\big)^\vee \otimes \mathcal{U}^{((t + \tau)^k;\; \mu)} \;\in\; \begin{cases} \mathcal{A}_{t-1}(1) & \text{if } k - t \text{ is odd } (\tau = 0), \\ \mathcal{A}_{t-1/2}(1) & \text{if } k - t \text{ is even } (\tau = \tfrac{1}{2}), \end{cases}\]
+\emph{and in particular it belongs to \(\mathcal{D}_t^{\mathrm{unm}}\).}
+\end{stmt}
+
+\begin{proof}
+When \(k = 2\) (\(t = 1\)), \(\Phi_{\emptyset}\) is the identity and Lemma 2.3(3) (with \(p_0 = \mathrm{id}\)) immediately gives \(\Lambda^b \mathcal{S}_{N-4} \otimes \mathcal{U}^{((1+\tau)^2;\, \mu)} \in \mathcal{A}_\tau(1)\). For \(k \ge 3\), the argument follows \cite[{Lemma 6.7}]{GN25} (using Lemma 2.3(3)): on \(\mathrm{OFl}(2, k; V)\), \(\Sigma^{\bar{\alpha} - 1}(\mathcal{U}_k/\mathcal{U}_2) \otimes p_{k-2}^* \Lambda^b \mathcal{S}_{N-4}\) has a finite filtration with graded pieces \(\Sigma^\gamma(\mathcal{U}_k/\mathcal{U}_2) \otimes \Lambda^s \mathcal{S}_{N-2k}\) where \(\gamma = (\bar{\alpha} - 1) + \delta\) (\(\delta \in \{-1, 0, +1\}^{k-2}\)). Thus \(\gamma_1 \le w_t + 1\), \(\gamma_i \in \{-2, -1, 0\}\) for \(i \ge t\). Applying Theorem 2.1(1) to \((0, 0;\; -\gamma_{k-2}, \dots, -\gamma_1)\): the first two entries of \(\eta_{\mathrm{GL}_k}\) are \(k - 1, k - 2\), while if \(\gamma_i \in \{-2, -1\}\) for \(i = k - 2\) then \(-\gamma_{k-2} + (k - 3) \in \{k - 2, k - 1\}\), colliding and vanishing. Hence only \(\gamma \in \mathrm{YD}_{t-1}^{w_t + 1}\) survives (already dominant in degree \(0\)). Dualizing and tensoring by \(\mathcal{U}^{((t+\tau)^k;\, \mu)}\) yields outer weights in \(\mathrm{YD}_{t-1}^{w_t + 1}\) shifted by \(t + \tau\) (so max entry \(\le (w_t + 1) + t + \tau = N - k - 1 + \tau\); tail \(t + \tau\); height \(\le t - 1\)). By Lemma 2.3(3), \(\Lambda^s \mathcal{S}_{N-2k} \otimes \mathcal{U}^{((t+\tau)^k;\, \mu)}\) has inner weights \(\le a_{\mathrm{tgt}} + 1 = a_{t - 1 + \tau}\). Thus every piece lies in \(\mathcal{A}_{t-1}(1)\) (resp. \(\mathcal{A}_{t-1/2}(1)\)).
+\end{proof}
+
+\begin{stmt}{Lemma 5.4}[{Boundary Classification of \(X(j, \gamma; \mu)\)}]
+\emph{Let \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a_{\mathrm{tgt}}}\) (writing \(\mathcal{A}_{\ge k}\) in place of \(\mathcal{A}_T\) when \(t = k - 1\), where \(T = k\)).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{If \(j = 0\) and \(\gamma \in \mathrm{YD}_t^{w_t + 1}\), then \(X(0, \gamma; \mu) \in \tilde{\mathcal{A}}_{T - 1} \subset \mathcal{D}_t^{\mathrm{unm}}\).}
+\item
+  \emph{If \(j \ge t + 3\) and \(\gamma \in \mathrm{YD}_t^{w_t}\), then \(X(j, \gamma; \mu) \in \mathcal{A}_T \subset \mathcal{D}_t^{\mathrm{unm}}\) (with \(\mathcal{A}_{\ge k}\) when \(t = k - 1\)).}
+\item
+  \emph{If \(j = t + 2\) and \(\gamma \in \mathrm{YD}_t^{w_t}\), then the dual of the right resolution of \(K_k^{(t+2, -\gamma_{k-1}, \dots, -\gamma_1)}\) tensored with \(\mathcal{U}^{((t+\tau)^k;\, \mu)}\) exhibits the target irreducible bundle}
+  \[\mathcal{U}^{(N - k - 1 + \tau,\; \gamma_1 + T,\; \dots,\; \gamma_t + T,\; T^{k - 1 - t};\; \mu)} \;\in\; \tilde{\mathcal{A}}_T\]
+  \emph{with multiplicity \(1\), while every other term of that resolution lies in \(\mathcal{A}_T \subset \mathcal{D}_t^{\mathrm{unm}}\) (with \(\mathcal{A}_{\ge k}\) when \(t = k - 1\)).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Recall \(T = t + 1 + \tau\).
+(1) When \(j = 0\), \(X(0, \gamma; \mu) = \mathcal{U}^{(\gamma + (t+\tau)^k;\; \mu)}\) has height \(\le t\), tail \(T - 1 = t + \tau\), and first weight \(\gamma_1 + t + \tau \le (w_t + 1) + t + \tau = N - k - 1 + \tau\), which lies in \(\tilde{\mathcal{A}}_{t+\tau} = \tilde{\mathcal{A}}_{T-1}\).
+
+(2) and (3) If \(j > N - 1\), then \(X(j, \gamma; \mu) = 0\). For \(j \le N - 1\), consider the right resolution of \(K_k^{(j, -\gamma_{k-1}, \dots, -\gamma_1)}\) from \S{}2.4 (built from \(R^\bullet q_{k-1*}(\mathcal{U}_1^a \otimes \Sigma^\gamma(\mathcal{U}_k/\mathcal{U}_1))\) for \(1 \le a \le N - j\)). Applying Theorem 2.1(1) to \((-a, 0^{k-1-t}, -\gamma_t, \dots, -\gamma_1)\), dualizing, and tensoring by \(\mathcal{U}^{((t+\tau)^k;\, \mu)}\):
+
+\begin{itemize}
+\tightlist
+\item
+  The first entry of \(\eta_{\mathrm{GL}_k}\) is \(\eta_1 = -a + k - 1\). The remaining entries are \((k - 2, \dots, t,\; -\gamma_t + t - 1, \dots, -\gamma_1)\).
+\item
+  If \(1 \le a \le k - 1 - t\) (empty when \(t = k - 1\)), then \(\eta_1 \in \{t, \dots, k - 2\}\) collides and the pushforward vanishes.
+\item
+  If \(a \ge k - t\), then \(\eta_1\) sorts right past all \(k - 1 - t\) zeros (so all \(k - 1 - t\) zeros shift left by \(1\) to become \(-1\), giving dual tail \(1 + (t + \tau) = T\)). Let \(p \in [k - t, k]\) be the landing position of \(\eta_1\). Dualizing and shifting by \(+(t + \tau)\) gives a dominant weight \(w\) of height \(\le t + 1\) and tail \(T\) (when \(t = k - 1\), all \(k\) entries are \(\ge k\) and at most \(w_1\)).
+\item
+  What is the maximum entry \(w_1\)? Either \(p = k\) (so \(dw_k = \eta_1 = -a + k - 1\), giving \(w_1 = a - k + 1 + (t + \tau) \le (N - j) - k + t + 1 + \tau\)), or \(p < k\) (so \(dw_k = -\gamma_1\), which does not shift left, giving \(w_1 = \gamma_1 + t + \tau \le w_t + t + \tau = N - k - 2 + \tau\), lying in \(\mathcal{A}_T\), or \(\mathcal{A}_{\ge k}\) at \(t = k - 1\)). Moreover, if \(p = k\), every \(-\gamma_i\) shifts left by \(1\), giving \(w_{i+1} = \gamma_i + T\) for \(1 \le i \le t\), and \(w_1 = a - k + t + 1 + \tau \ge \gamma_1 + T\) (since \(\eta_1 < -\gamma_1\) forces \(a - k + 1 \ge \gamma_1 + 1\), with equality occurring for example when \(j = t + 2\), \(a = N - t - 2\), and \(\gamma_1 = w_t\)):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    When \(j \ge t + 3\): \(a \le N - j \le N - t - 3 \implies w_1 \le N - k - 2 + \tau\), so every term lies in \(\mathcal{A}_T\) (or \(\mathcal{A}_{\ge k}\) when \(t = k - 1\)), proving (2).
+  \item
+    When \(j = t + 2\): \(a \le N - t - 2 \implies w_1 \le N - k - 1 + \tau\), with equality if and only if \(a = N - t - 2\) (the unique top term of the resolution). At \(a = N - t - 2\), we have \(\eta_1 = -(N - k - 1 - t) = -(w_t + 1) < -\gamma_1\), so necessarily \(p = k\) and \(w = (N - k - 1 + \tau, \gamma_1 + T, \dots, \gamma_t + T, T^{k - 1 - t})\) with multiplicity \(1\), while every \(a < N - t - 2\) has \(w_1 \le N - k - 2 + \tau\), lying in \(\mathcal{A}_T\) (or \(\mathcal{A}_{\ge k}\) when \(t = k - 1\)). This proves (3). \qedhere
+  \end{itemize}
+\end{itemize}
+\end{proof}
+
+\subsection{\texorpdfstring{Single-Parity Clifford Filtrations on \(\mathrm{OFl}(1, k; V)\)}{Single-Parity Clifford Filtrations on OFl(1,k;V)}}
+
+\begin{stmt}{Proposition 5.5}[{Clifford Reduction of \(X(t + 1, \gamma; \mu)\) and \(X(t + 2, \gamma; \mu)\)}]
+\emph{Let \(1 \le t \le k - 1\), \(\gamma \in \mathrm{YD}_t^{w_t}\), and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a_{\mathrm{tgt}}}\). Then for each \(j \in \{t + 1, t + 2\}\),}
+\[X(j, \gamma; \mu) \;\in\; \Big\langle \mathcal{D}_t^{\mathrm{unm}},\;\; \big\{ X(j', \gamma; \mu) \;\big|\; 1 \le j' \le t,\; j' \equiv j \pmod 2 \big\} \Big\rangle.\]
+\end{stmt}
+
+\begin{proof}
+Set \(\pi := j \bmod 2 \in \{0, 1\}\). On \(\mathrm{OGr}(1, V) = Q^{N-2}\) (\(m = 1\), which is odd), Proposition 2.4(1)--(3) provides the single-parity Clifford filtration \(\mathcal{M}_{1, \pi}^\vee\) for \textbf{both} parities \(\pi = 0, 1\) in \textbf{both} types \(B_n\) and \(D_n\) (using Proposition 2.4(1) for \(\pi = 0\), Proposition 2.4(2) for \(\pi = 1\) in type \(D_n\), and Proposition 2.4(3) for \(\pi = 1\) in type \(B_n\)). Pull back \(\mathcal{M}_{1, \pi}^\vee\) from \(\mathrm{OGr}(1, V)\) to \(\mathrm{OFl}(1, k; V)\) along \(p_{k-1}\), tensor by \(\Sigma^\gamma(\mathcal{U}_k/\mathcal{U}_1)\), apply \(R^\bullet q_{k-1*}\), dualize, and tensor by \(\mathcal{U}^{((t + \tau)^k;\; \mu)}\).
+
+\begin{itemize}
+\item
+  \textbf{RHS (graded pieces of \(\mathcal{M}_{1, \pi}^\vee\)):} By Proposition 2.4 and (5.4), the graded pieces are precisely \(X(r, \gamma; \mu)\) for \(0 \le r \le N - 1\), \(r \equiv j \pmod 2\). By Lemma 5.4(1)--(2), \(r = 0\) and all \(r \ge t + 3\) already belong to \(\mathcal{D}_t^{\mathrm{unm}}\). Since \(j \in \{t + 1, t + 2\}\), the unique remaining piece with \(r > t\) is \(r = j\) itself, while all smaller pieces have \(1 \le r \le t\), \(r \equiv j \pmod 2\).
+\item
+  \textbf{LHS:} In \(D^b(X)\), \(\mathcal{M}_{1, \pi}^\vee\) is a direct sum of copies of \((\mathcal{S}_{1, \delta}^{\mathrm{spin}})^\vee = \mathcal{U}_{\mathrm{OGr}(1, V)}^{(-1/2;\; (1/2)^{n-2}, \pm 1/2)}\). On \(\mathrm{OFl}(1, k; V)\), by Lemma 2.3(1), \(p_{k-1}^*(\mathcal{S}_{1, \delta}^{\mathrm{spin}})^\vee\) has a finite filtration with irreducible \(L_{1, k}\)-graded pieces \(\mathcal{U}_{\mathrm{OFl}}^{(-1/2;\; \delta_1, \dots, \delta_{k-1};\; \pm 1/2, \dots)}\) where \(\delta_i \in \{+\frac{1}{2}, -\frac{1}{2}\}\).
+  Tensoring with \(\Sigma^\gamma(\mathcal{U}_k/\mathcal{U}_1)\) (which has \((\mathcal{U}_k/\mathcal{U}_1)^\vee\)-weight \((0^{k-1-t}, -\gamma_t, \dots, -\gamma_1)\)) yields \(\mathrm{GL}_k\)-weights of the form \((-\frac{1}{2};\; g_1, \dots, g_{k-1})\) where \(g_1 \ge \dots \ge g_{k-1}\), \(g_i \in \{+\frac{1}{2}, -\frac{1}{2}\}\) for \(1 \le i \le k - 1 - t\), and \(g_i \in [-w_t - \frac{1}{2}, +\frac{1}{2}]\) for \(i \ge k - t\).
+  Apply Theorem 2.1(2): adding \(\rho_{\mathrm{GL}_k} = (k-1, k-2, \dots, 0)\) gives \(\eta_1 = k - \frac{3}{2}\), while \(\eta_2 = g_1 + (k - 2)\).
+
+  \begin{itemize}
+  \item
+    If \(g_1 = +\frac{1}{2}\), then \(\eta_2 = k - \frac{3}{2} = \eta_1\), causing an exact collision that annihilates \(R^\bullet q_{k-1*}\).
+  \item
+    Hence \(g_1 \le -\frac{1}{2}\) is forced, which implies \(g_1 = \dots = g_{k-1-t} = -\frac{1}{2}\) and makes \((-\frac{1}{2}; g_1, \dots, g_{k-1})\) already dominant in degree \(0\).
+    Dualizing and tensoring by \(\mathcal{U}^{((t + \tau)^k;\; \mu)}\) produces irreducible summands with outer weights \(w\) of height \(\le t\), tail \(\frac{1}{2} + t + \tau = T - \frac{1}{2}\), first weight \(w_1 \le (w_t + \frac{1}{2}) + t + \tau = N - k - \frac{3}{2} + \tau\), and inner weights \(\le a_{\mathrm{tgt}} + \frac{1}{2}\):
+  \item
+    When \(k - t\) is odd (\(\tau = 0\), \(T = t + 1\)): tail \(= t + \frac{1}{2}\), \(w_1 \le N - k - \frac{3}{2}\), inner \(\le a_{\mathrm{tgt}} + \frac{1}{2} = a_{t+1/2}\), so the entire LHS lies in \textbf{untwisted \(\mathcal{A}_{t+1/2} \subset \mathcal{D}_t^{\mathrm{unm}}\)}.
+  \item
+    When \(k - t\) is even (\(\tau = \frac{1}{2}\), \(T = t + \frac{3}{2}\)): tail \(= t + 1\), \(w_1 \le N - k - 1\), inner \(\le a_{\mathrm{tgt}} + \frac{1}{2} = a_t\), so the entire LHS lies in \textbf{\(\mathcal{A}_t(1) \subset \mathcal{D}_t^{\mathrm{unm}}\)}.
+  \end{itemize}
+\end{itemize}
+
+Since the LHS and all RHS pieces with \(r = 0\) or \(r \ge t + 3\) lie in \(\mathcal{D}_t^{\mathrm{unm}}\), the filtration immediately yields the claimed containment.
+\end{proof}
+
+\subsection{\texorpdfstring{The Koszul--Clifford Lyapunov Elimination Theorem}{The Koszul--Clifford Lyapunov Elimination Theorem}}
+
+Consider the finite set of pairs
+\[\mathcal{I}_t \;:=\; \big\{ (\beta, j) \;\big|\; \beta \in \mathrm{YD}_t^{w_t},\; 1 \le j \le t + 2 \big\},\]
+and define the \textbf{Lyapunov functional} \(L : \mathcal{I}_t \to \mathbb{Z}\) by
+\[L(\beta, j) \;:=\; \sum_{i = 1}^{t} 2(t + 1 - i)\,\beta_i \;-\; \big(\max(0,\; t + 1 - j)\big)^2. \tag{5.6}\]
+
+\begin{stmt}{Theorem 5.6}[{Koszul--Clifford Triangulated Elimination}]
+\emph{Let \(1 \le t \le k - 1\) and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a_{\mathrm{tgt}}}\). Then for every \((\beta, j) \in \mathcal{I}_t\), we have}
+\[X(j, \beta; \mu) \;\in\; \mathcal{D}_t^{\mathrm{unm}}.\]
+\end{stmt}
+
+\begin{proof}
+We prove the claim by \textbf{ascending induction on the integer \(L(\beta, j)\)} (which is bounded below on the finite set \(\mathcal{I}_t\)). Fix \((\beta, j) \in \mathcal{I}_t\) and assume that \(X(j', \gamma; \mu) \in \mathcal{D}_t^{\mathrm{unm}}\) for all \((\gamma, j') \in \mathcal{I}_t\) with \(L(\gamma, j') < L(\beta, j)\). Set \(w_i := 2(t + 1 - i)\) (\(1 \le i \le t\)) and \(g(j) := -(\max(0, t + 1 - j))^2\).
+
+\textbf{Case 1: \(j \in \{t + 1, t + 2\}\).} By Proposition 5.5, \(X(j, \beta; \mu)\) lies in the triangulated subcategory generated by \(\mathcal{D}_t^{\mathrm{unm}}\) and \(\{X(j', \beta; \mu) \mid 1 \le j' \le t,\; j' \equiv j \pmod 2\}\). For every such \(j' \le t\), we have
+\[L(\beta, j') - L(\beta, j) \;=\; -(t + 1 - j')^2 - 0 \;\le\; -1 \;<\; 0,\]
+so every \(X(j', \beta; \mu)\) lies in \(\mathcal{D}_t^{\mathrm{unm}}\) by induction; hence \(X(j, \beta; \mu) \in \mathcal{D}_t^{\mathrm{unm}}\).
+
+\textbf{Case 2: \(j = d \in [1, t]\).} Define the canonical Koszul parameters attached to \((\beta, d)\):
+\[\bar{\alpha} \;:=\; (\beta_1 + 1,\; \dots,\; \beta_{d-1} + 1,\; \beta_{d+1},\; \dots,\; \beta_t) \;\in\; \mathrm{YD}_{t-1}^{w_t + 1}, \qquad b \;:=\; \beta_d + k - 1.\]
+Note that \(\bar{\alpha}\) is dominant with width \(\le w_t + 1\) (since \(\beta_1 \ge \dots \ge \beta_{d-1} \ge \beta_d \ge \beta_{d+1} \ge \dots \ge \beta_t \ge 0\)), and \(b \le w_t + k - 1 = N - 3 - t \le N - 4 < N - 2\).
+
+Apply the contravariant exact functor \((\Phi_{\bar{\alpha} - 1}(-))^\vee \otimes \mathcal{U}^{((t + \tau)^k;\, \mu)}\) to the exact Koszul complex \(E_b^\bullet \xrightarrow{\sim} \Lambda^b \mathcal{S}_{N-4}\) of Proposition 5.2. By Lemma 5.3, the cohomology term \((\Phi_{\bar{\alpha} - 1}(\Lambda^b \mathcal{S}_{N-4}))^\vee \otimes \mathcal{U}^{((t + \tau)^k;\, \mu)}\) belongs to \(\mathcal{D}_t^{\mathrm{unm}}\). Moreover, by repeated application of the short exact sequences (5.3) (\(0 \to E_{b-2r}^{j-r} \to K_2^{(j-r, j-b+r)} \to E_{b-2r-2}^{j-r-1} \to 0\)) and (5.5):
+
+\begin{itemize}
+\tightlist
+\item
+  Each term \((\Phi_{\bar{\alpha}-1}(E_b^s))^\vee \otimes \mathcal{U}^{((t + \tau)^k;\, \mu)}\) (\(0 \le s \le b\)) is built by exact triangles from the objects \(X(j', \gamma; \mu)\) indexed by integers \(r \ge 0\) with \(j' := s - r \ge 0\) and \(b' := b - 2r \ge j'\), where \(\gamma = \mathrm{BBW}_{\mathrm{GL}_{k-1}}(\bar{\alpha} - 1;\; b' - j')\).
+\end{itemize}
+
+Let us compute \(\gamma\) explicitly for every such \((r, j')\). Write \(\eta_i := \beta_i + k - 1 - i\) (\(1 \le i \le t\)) for the first \(t\) strictly decreasing entries of \(\beta + \rho_{\mathrm{GL}_{k-1}}\). The first \(k - 2\) entries of \((\bar{\alpha} - 1;\; b' - j') + \rho_{\mathrm{GL}_{k-1}}\) are precisely
+\[\big(\eta_1,\; \dots,\; \eta_{d-1},\; \eta_{d+1},\; \dots,\; \eta_t,\; k - 2 - t,\; \dots,\; 1,\; 0\big),\]
+i.e., the exact vector \(\beta + \rho_{\mathrm{GL}_{k-1}}\) with \(\eta_d\) deleted. The last entry (at position \(k - 1\), where \(\rho = 0\)) is
+\[X' \;:=\; b' - j' \;=\; \beta_d + k - 1 - 2r - j' \;=\; \eta_d + \Delta, \qquad \text{where } \Delta := d - j' - 2r.\]
+Observe immediately:
+
+\begin{itemize}
+\tightlist
+\item
+  Because \(j' \le b'\), we have \(X' \ge 0\). If \(X' \in \{0, 1, \dots, k - 2 - t\}\), it collides and vanishes. If \(X' \ge k - 1 - t\), every entry is strictly above \(\{0, \dots, k - 2 - t\}\), so \(\gamma\) has height \(\le t\) (all entries \(\gamma_{t+1} = \dots = \gamma_{k-1} = 0\), \(\gamma_t \ge 0\)).
+\item
+  If \(j' = 0\): \(X' \le b = \beta_d + k - 1 \le w_t + k - 1\), so \(\gamma_1 \le w_t + 1\), hence \(X(0, \gamma; \mu) \in \mathcal{D}_t^{\mathrm{unm}}\) by Lemma 5.4(1).
+\item
+  If \(j' \ge 1\): \(X' \le b - 1 \le w_t + k - 2\) and \(\eta_1 = \beta_1 + k - 2 \le w_t + k - 2\), so necessarily \(\gamma \in \mathrm{YD}_t^{w_t}\).
+\item
+  If \(j' \ge t + 3\): \(X(j', \gamma; \mu) \in \mathcal{D}_t^{\mathrm{unm}}\) by Lemma 5.4(2).
+\item
+  When \(s = d\) and \(r = 0\) (so \(j' = d\), \(\Delta = 0\)): \(X' = \eta_d\), recovering our exact target \(\gamma = \beta\) with \textbf{multiplicity \(1\)} (indeed, \((r, j') = (0, d)\) is the unique solution to \(j' = d\) and \(\Delta = 0\)).
+\end{itemize}
+
+It remains only to show that for \textbf{every} other pair \((r, j') \neq (0, d)\) with \(1 \le j' \le t + 2\) and non-zero \(\gamma \in \mathrm{YD}_t^{w_t}\), we have \(L(\gamma, j') \le L(\beta, d) - 1 < L(\beta, d)\). Set \(u := t + 1 - d \ge 1\) (so \(w_d = 2u\) and \(g(d) = -u^2\)). Note that \(\sum_{i=1}^t w_i(\gamma_i - \beta_i) = \sum_{i=1}^t w_i(\eta_i(\gamma) - \eta_i(\beta))\) because the \(\rho\)-shifts cancel identically.
+
+\begin{itemize}
+\item
+  \textbf{Subcase 2a (\(\Delta = 0\), \(r \ge 1\)):} Then \(j' = d - 2r < d \le t\) and \(\gamma = \beta\), so \(L(\gamma, j') - L(\beta, d) = -(t + 1 - j')^2 + u^2 < 0\).
+\item
+  \textbf{Subcase 2b (\(\Delta < 0\); let \(s_0 := -\Delta = j' - d + 2r \ge 1\)):} Then \(X' = \eta_d - s_0\) moves right from position \(d\) to some position \(p \in [d, t]\). Writing \(x := p - d \in [0, u - 1]\), since \(\eta_d - s_0 < \eta_p \le \eta_d - x\) we have \(x \le \min(u - 1, s_0 - 1)\). Using \(\eta_i(\gamma) = \eta_{i+1}\) for \(d \le i \le p - 1\) and \(\eta_p(\gamma) = \eta_d - s_0\), telescoping with \(w_{i-1} - w_i = 2\) gives the exact identity
+  \[\sum_{i=1}^t w_i(\gamma_i - \beta_i) \;=\; -w_p s_0 - 2 \sum_{i=d+1}^p (\eta_d - \eta_i) \;\le\; -2(u - x) s_0 - x(x + 1),\]
+  since \(\eta_d - \eta_i \ge i - d\). Meanwhile, setting \(a_0 := \min(u,\; j' - d) \in \mathbb{Z}\), we have \(a_0 \le \min(u, s_0)\) (note that \(a_0\) may be negative when \(j' < d\) and \(r \ge 1\)), and \(t + 1 - j' = u - (j' - d)\), so \(\max(0, t + 1 - j') = u - a_0\) and hence \(g(j') - g(d) = u^2 - (u - a_0)^2 = 2 u a_0 - a_0^2\). Adding the two bounds gives
+  \[L(\gamma, j') - L(\beta, d) \;\le\; -2 u s_0 + 2 x s_0 - x(x + 1) + 2 u a_0 - a_0^2.\]
+  As a function of \(x \in [0, \min(u - 1, s_0 - 1)]\), \(2 x s_0 - x^2 - x\) is strictly increasing, attaining its maximum at \(x_{\max} = \min(u - 1, s_0 - 1)\):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    If \(s_0 \le u\): \(x_{\max} = s_0 - 1\), giving \(-2 u(s_0 - a_0) + (s_0^2 - a_0^2) - s_0 = (s_0 - a_0)(s_0 + a_0 - 2u) - s_0 \le -s_0 \le -1\) (valid for all \(a_0 \le s_0 \le u\), including \(a_0 < 0\), since \(s_0 - a_0 \ge 0\) and \(s_0 + a_0 - 2u \le 2(s_0 - u) \le 0\)).
+  \item
+    If \(s_0 > u\): \(x_{\max} = u - 1\), giving \(-2 s_0 - u^2 + u + 2 u a_0 - a_0^2 = -2 s_0 + u - (u - a_0)^2 \le -2(u + 1) + u = -u - 2 \le -3 < 0\) (valid for all \(a_0 \in \mathbb{Z}\)).
+  \end{itemize}
+\item
+  \textbf{Subcase 2c (\(\Delta > 0\); let \(s_0 := \Delta = d - j' - 2r \ge 1\)):} Then \(X' = \eta_d + s_0\) moves left from position \(d\) to some position \(p \in [1, d]\); write \(y := d - p \ge 0\). Since \(\eta_d + s_0 > \eta_p \ge \eta_d + y\), we have \(y \le s_0 - 1\). Using \(\eta_i(\gamma) = \eta_{i-1}\) for \(p < i \le d\) and \(\eta_p(\gamma) = \eta_d + s_0\), telescoping with \(w_i - w_{i+1} = 2\) and \(w_p = 2(u + y)\) yields
+  \[\sum_{i=1}^t w_i(\gamma_i - \beta_i) \;=\; w_p s_0 - 2 \sum_{i=p}^{d-1} (\eta_i - \eta_d) \;\le\; 2(u + y) s_0 - y(y + 1).\]
+  Since \(j' = d - s_0 - 2r \le d - s_0 < d \le t\), we have \(g(j') - g(d) = -(u + s_0 + 2r)^2 + u^2 \le -2 u s_0 - s_0^2\). Adding the two bounds gives
+  \[L(\gamma, j') - L(\beta, d) \;\le\; \big(2 u s_0 + 2 y s_0 - y(y + 1)\big) + \big(-2 u s_0 - s_0^2\big) \;=\; -(s_0 - y)^2 - y \;\le\; -1 \;<\; 0.\]
+\end{itemize}
+
+Therefore, by the induction hypothesis: (i) for every \(s \neq d\), every constituent of \((\Phi_{\bar{\alpha}-1}(E_b^s))^\vee \otimes \mathcal{U}^{((t + \tau)^k;\, \mu)}\) lies in \(\mathcal{D}_t^{\mathrm{unm}}\), so the entire object lies in \(\mathcal{D}_t^{\mathrm{unm}}\); (ii) since the brutal truncations of the exact complex \(E_b^\bullet \xrightarrow{\sim} \Lambda^b \mathcal{S}_{N-4}\) and Lemma 5.3 place all other terms and cohomology in \(\mathcal{D}_t^{\mathrm{unm}}\), we deduce \((\Phi_{\bar{\alpha}-1}(E_b^d))^\vee \otimes \mathcal{U}^{((t + \tau)^k;\, \mu)} \in \mathcal{D}_t^{\mathrm{unm}}\); and (iii) in the single exact triangle from (5.3) for \(s = d\), \((\Phi_{\bar{\alpha}-1}(E_{b-2}^{d-1}))^\vee \otimes \mathcal{U}^{((t + \tau)^k;\, \mu)}\) is built purely from \(r \ge 1\) terms (all in \(\mathcal{D}_t^{\mathrm{unm}}\) by induction), forcing the middle term \(X(d, \beta; \mu) \in \mathcal{D}_t^{\mathrm{unm}}\).
+\end{proof}
+
+\begin{stmt}{Corollary 5.7}[{Unmatched-Parity Absorption}]
+\emph{Let \(2 \le k \le n + 2e - 2\) and \(1 \le t \le k - 1\).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{If \(k - t\) is odd, then \(\mathcal{A}_t(1) \subset \tilde{\mathcal{A}}_{t+1} \subset \mathcal{D}_t^{\mathrm{unm}}\).}
+\item
+  \emph{If \(k - t\) is even (so \(t \le k - 2\)), then \(\mathcal{A}_{t+1/2}(1) \subset \tilde{\mathcal{A}}_{t+3/2} \subset \mathcal{D}_t^{\mathrm{unm}}\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+By Theorem 5.6 applied to \(j = t + 2\), we have \(X(t + 2, \beta; \mu) \in \mathcal{D}_t^{\mathrm{unm}}\) for all \(\beta \in \mathrm{YD}_t^{w_t}\) and \(\mu \in \mathrm{YD}_{n-k}^{\mathrm{Spin}, a_{\mathrm{tgt}}}\). By Lemma 5.4(3), this immediately implies \(\mathcal{U}^{(N - k - 1 + \tau,\; \beta_1 + T, \dots, \beta_t + T, T^{k-1-t};\; \mu)} \in \mathcal{D}_t^{\mathrm{unm}}\). Together with \(\mathcal{A}_T \subset \mathcal{D}_t^{\mathrm{unm}}\) (or \(\mathcal{A}_{\ge k} \subset \mathcal{D}_{k-1}^{\mathrm{unm}}\) when \(t = k - 1\)), this proves \(\tilde{\mathcal{A}}_T \subset \mathcal{D}_t^{\mathrm{unm}}\). Finally, because \(a_t = a_{t+1}\) (odd \(k - t\)) and \(a_{t+1/2} = a_{t+3/2}\) (even \(k - t\)), we have \(\mathcal{A}_{T - 1}(1) \subset \tilde{\mathcal{A}}_T\) as a set inclusion of generating weights.
+\end{proof}
+
+\section{\texorpdfstring{Interlocking Induction and Proofs of Theorem 1.2 and Corollary 1.3}{Interlocking Induction and Proofs of Theorem 1.2 and Corollary 1.3}}
+
+\begin{proof}[Proof of Theorem 1.2]
+If \(k = 1\), \(X = Q^{N-2}\) is a smooth quadric and \(\mathcal{A}\) coincides with Kapranov's full exceptional collection \cite{Kap88}. Assume henceforth \(2 \le k \le n + 2e - 2\), and let \(\mathcal{A} = \langle \mathcal{A}_0, \mathcal{A}_{1/2}, \dots, \mathcal{A}_{k-1}, \mathcal{A}_{k-1/2}, \mathcal{A}_k, \dots, \mathcal{A}_{N-k-2} \rangle \subset D^b(\mathrm{OGr}(k, V))\). Since \(\mathcal{A}\) is generated by a finite exceptional collection, it is an admissible triangulated subcategory containing \(\mathcal{O}_X \in \mathcal{A}_0\). We first show that \(\mathcal{A}(1) \subset \mathcal{A}\).
+
+We prove by induction on \(t = 0, 1, \dots, k - 1\) the statement:
+\[(P_t):\qquad \mathcal{A}_t(1),\quad \mathcal{A}_{t+1/2}(1),\quad \tilde{\mathcal{A}}_{t+1} \;\subset\; \mathcal{A}, \qquad \text{and if } t \le k - 2, \quad \tilde{\mathcal{A}}_{t+3/2} \;\subset\; \mathcal{A}.\]
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Base case \(t = 0\):} Proposition 4.2 gives \(\mathcal{A}_0(1), \mathcal{A}_{1/2}(1), \tilde{\mathcal{A}}_1, \tilde{\mathcal{A}}_{3/2} \subset \mathcal{D}_0 \subset \mathcal{A}\).
+\item
+  \textbf{Induction step (\(1 \le t \le k - 1\)):} Assume \((P_0), \dots, (P_{t-1})\) hold.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{If \(k - t\) is even (so \(t \le k - 2\)):}
+
+    \begin{enumerate}
+    \tightlist
+    \item
+      \emph{Integer block first:} By \((P_0), \dots, (P_{t-1})\) and \(\mathcal{A}_{t+1} \subset \mathcal{A}\), we have \(\mathcal{D}_t^{\mathrm{even}} \subset \mathcal{A}\). Proposition 4.3(1) then yields \(\mathcal{A}_t(1), \tilde{\mathcal{A}}_{t+1} \subset \mathcal{A}\).
+    \item
+      \emph{Half-integer block second:} Using \(\mathcal{A}_t(1) \subset \mathcal{A}\) just proved (together with \((P_0), \dots, (P_{t-1})\) and \(\mathcal{A}_{t+3/2} \subset \mathcal{A}\)), we now have \(\mathcal{D}_t^{\mathrm{unm}} \subset \mathcal{A}\). Corollary 5.7(2) then yields \(\mathcal{A}_{t+1/2}(1), \tilde{\mathcal{A}}_{t+3/2} \subset \mathcal{A}\).
+    \end{enumerate}
+  \item
+    \textbf{If \(k - t\) is odd:}
+
+    \begin{enumerate}
+    \tightlist
+    \item
+      \emph{Integer block first:} By \((P_0), \dots, (P_{t-1})\) and untwisted \(\mathcal{A}_{t+1}, \mathcal{A}_{t+1/2} \subset \mathcal{A}\) (using \(\mathcal{A}_{\ge k} \subset \mathcal{A}\) when \(t = k - 1\)), we have \(\mathcal{D}_t^{\mathrm{unm}} \subset \mathcal{A}\). Corollary 5.7(1) then yields \(\mathcal{A}_t(1), \tilde{\mathcal{A}}_{t+1} \subset \mathcal{A}\).
+    \item
+      \emph{Half-integer block second:} Using \(\tilde{\mathcal{A}}_{t+1} \subset \mathcal{A}\) just proved (together with \((P_0), \dots, (P_{t-1})\) and \(\mathcal{A}_{t+3/2} \subset \mathcal{A}\) when \(t \le k - 2\)), we now have \(\mathcal{D}_t^{\mathrm{odd}} \subset \mathcal{A}\). Proposition 4.3(2) then yields \(\mathcal{A}_{t+1/2}(1) \subset \mathcal{A}\), and also \(\tilde{\mathcal{A}}_{t+3/2} \subset \mathcal{A}\) when \(t \le k - 2\).
+    \end{enumerate}
+  \end{itemize}
+\end{itemize}
+
+Thus \((P_t)\) holds for all \(0 \le t \le k - 1\). In particular, \((P_{k-1})\) provides \(\tilde{\mathcal{A}}_k \subset \mathcal{A}\), and by (2.7) we immediately obtain
+\[\mathcal{A}_{\ge k}(1) \;=\; \langle \mathcal{A}_k, \mathcal{A}_{k+1}, \dots, \mathcal{A}_{N - k - 2} \rangle(1) \;\subset\; \tilde{\mathcal{A}}_k \;\subset\; \mathcal{A}.\]
+Combining \((P_0), \dots, (P_{k-1})\) with \(\mathcal{A}_{\ge k}(1) \subset \mathcal{A}\) yields \(\mathcal{A}(1) \subset \mathcal{A}\).
+
+Since \(\mathcal{O}_X \in \mathcal{A}_0 \subset \mathcal{A}\) and \(\mathcal{A}(1) \subset \mathcal{A}\), induction gives \(\mathcal{O}_X(m) \in \mathcal{A}\) for all \(m \ge 0\). Because \(\mathcal{A}\) is admissible, \(D^b(X) = \langle \mathcal{A}, {}^\perp \mathcal{A} \rangle\). For any \(F \in {}^\perp \mathcal{A}\) and every \(m \ge 0\), we have
+\[0 \;=\; \mathrm{RHom}_X\big(F, \mathcal{O}_X(m)\big) \;\cong\; H^\bullet\big(X,\; \mathbf{R}\mathcal{H}om_X(F, \mathcal{O}_X) \otimes \mathcal{O}_X(m)\big).\]
+Since \(\mathcal{O}_X(1)\) is ample on the smooth projective variety \(X\), Serre vanishing forces \(\mathbf{R}\mathcal{H}om_X(F, \mathcal{O}_X) = 0\) (equivalently, \(\bigoplus_{m=0}^{\dim X} \mathcal{O}_X(m)\) classically generates \(D^b(X)\) by \cite[{Theorem 4}]{Orl09}), hence \(F = 0\). Therefore \({}^\perp \mathcal{A} = 0\) and \(\mathcal{A} = D^b(\mathrm{OGr}(k, V))\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary 1.3]
+By Theorem 1.1 and Theorem 1.2, \(D^b(\mathrm{OGr}(k, V))\) admits a full exceptional collection \(\{\mathcal{E}^\lambda\}\) consisting of \(\mathrm{Spin}(V)\)-equivariant vector bundles of length \(M := \mathrm{rk}\,K_0(\mathrm{OGr}(k, V))\). Given a principal \(\mathrm{Spin}(V)\)-bundle \(\mathcal{G} \to S\) over a smooth algebraic variety \(S\), each \(\mathcal{E}^\lambda\) descends to a locally free sheaf \(\mathcal{E}_Y^\lambda\) on the smooth projective fibration \(p: Y = \mathcal{G} \times^{\mathrm{Spin}(V)} \mathrm{OGr}(k, V) \to S\). By \cite[{Corollary 1.3}]{KP16} (cf.~\cite[{Theorem 3.1}]{Sam07}), the functors \(\Phi_\lambda(-) := \mathcal{E}_Y^\lambda \otimes p^*(-) : D^b(S) \to D^b(Y)\) are fully faithful and form a semiorthogonal sequence \(\mathcal{C} := \langle \Phi_{\lambda_1}(D^b(S)), \dots, \Phi_{\lambda_M}(D^b(S)) \rangle \subseteq D^b(Y)\) which is admissible in \(D^b(Y)\). To prove fullness (\(\mathcal{C}^\perp = 0\)), let \(F \in \mathcal{C}^\perp \subset D^b(Y)\). By adjunction, for every \(\lambda\) and every \(G \in D^b(S)\) we have \(\mathrm{RHom}_S(G, Rp_*(\mathcal{E}_Y^{\lambda \vee} \otimes F)) \cong \mathrm{RHom}_Y(\mathcal{E}_Y^\lambda \otimes p^* G, F) = 0\), so \(Rp_*(\mathcal{E}_Y^{\lambda \vee} \otimes F) = 0\) in \(D^b(S)\). For any closed point \(i_s : \{s\} \hookrightarrow S\) with fiber \(j_s : Y_s \hookrightarrow Y\), smoothness (hence flatness) of \(p\) gives by derived base change
+\[\mathrm{RHom}_{Y_s}\big(\mathcal{E}_{Y_s}^\lambda,\; Lj_s^* F\big) \;\cong\; L i_s^* Rp_*\big(\mathcal{E}_Y^{\lambda \vee} \otimes F\big) \;=\; 0 \qquad (\forall\,\lambda).\]
+By fullness of \(\{\mathcal{E}_{Y_s}^\lambda\}\) on the fiber \(Y_s \cong \mathrm{OGr}(k, V)\) (Theorem 1.2), we obtain \(Lj_s^* F = 0\) for every closed point \(s \in S\), whence \(F = 0\) by Nakayama's lemma (applied to the top nonzero cohomology sheaf of \(F\)). Thus \(D^b(Y) = \mathcal{C}\).
+
+Finally, any partial orthogonal flag variety \(\mathrm{OFl}(k_1, \dots, k_r; V)\) with \(k_r \le n + 2e - 2\) is an iterated smooth projective fibration over \(\mathrm{OGr}(k_r, V)\) whose successive fibers are ordinary Grassmannians \(\mathrm{Gr}(k_i, \mathcal{U}_{k_{i+1}})\) associated to the \(\mathrm{GL}(\mathcal{U}_{k_{i+1}})\)-frame bundle of the tautological subbundle \(\mathcal{U}_{k_{i+1}}\). Applying Kapranov's \(\mathrm{GL}_{k_{i+1}}\)-equivariant full exceptional collection of vector bundles \cite{Kap88} together with the exact same flat base-change fullness descent at each step yields a full exceptional collection of \(\mathrm{Spin}(V)\)-equivariant vector bundles on \(\mathrm{OFl}(k_1, \dots, k_r; V)\).
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{BFS25}
+
+\bibitem[Bei78]{Bei78} A. A. Beilinson, \emph{Coherent sheaves on \(\mathbb{P}^n\) and problems of linear algebra}, Funct. Anal. Appl. \textbf{12} (1978), no. 3, 214--216.
+
+\bibitem[Bot57]{Bot57} R. Bott, \emph{Homogeneous vector bundles}, Ann. of Math. (2) \textbf{66} (1957), no. 2, 203--248.
+
+\bibitem[BFS25]{BFS25} V. Benedetti, D. Faenzi, and M. Smirnov, \emph{Derived category of the spinor \(15\)-fold}, J. Algebra (2025), arXiv:2310.01090.
+
+\bibitem[Fon22]{Fon22} A. Fonarev, \emph{Full exceptional collections on Lagrangian Grassmannians}, Int. Math. Res. Not. IMRN \textbf{2022}, no. 2, 1081--1122, arXiv:1911.08968.
+
+\bibitem[GN25]{GN25} L. Guseva and A. Novikov, \emph{Full exceptional collections on the isotropic Grassmannians}, arXiv:2505.13005 (2025).
+
+\bibitem[Kap84]{Kap84} M. M. Kapranov, \emph{On the derived category of coherent sheaves on Grassmann manifolds}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{48} (1984), no. 1, 192--202.
+
+\bibitem[Kap88]{Kap88} M. M. Kapranov, \emph{On the derived categories of coherent sheaves on some homogeneous spaces}, Invent. Math. \textbf{92} (1988), no. 3, 479--508.
+
+\bibitem[Kuz06]{Kuz06} A. Kuznetsov, \emph{Hyperplane sections and derived categories}, Izv. Math. \textbf{70} (2006), no. 3, 447--547, arXiv:math/0503700.
+
+\bibitem[Kuz08]{Kuz08} A. Kuznetsov, \emph{Exceptional collections for Grassmannians of isotropic lines}, Proc. Lond. Math. Soc. (3) \textbf{97} (2008), no. 1, 155--182, arXiv:math/0512013.
+
+\bibitem[KP16]{KP16} A. Kuznetsov and A. Polishchuk, \emph{Exceptional collections on isotropic Grassmannians}, J. Eur. Math. Soc. (JEMS) \textbf{18} (2016), no. 3, 507--574, arXiv:1110.5607.
+
+\bibitem[KS20]{KS20} A. Kuznetsov and M. Smirnov, \emph{On residual categories for Grassmannians}, Proc. Lond. Math. Soc. (3) \textbf{120} (2020), no. 5, 617--641, arXiv:1802.08097.
+
+\bibitem[Nov24]{Nov24} A. Novikov, \emph{Secondary staircase complexes on isotropic Grassmannians}, arXiv:2412.02914 (2024).
+
+\bibitem[Orl09]{Orl09} D. Orlov, \emph{Remarks on generators and dimensions of triangulated categories}, Mosc. Math. J. \textbf{9} (2009), no. 1, 153--159, arXiv:0804.1163.
+
+\bibitem[Sam07]{Sam07} A. Samokhin, \emph{Some remarks on the derived categories of coherent sheaves on homogeneous spaces}, J. Lond. Math. Soc. (2) \textbf{76} (2007), no. 1, 122--134.
+
+\bibitem[SK24]{SK24} A. Samokhin and W. van der Kallen, \emph{Highest weight category structures on \(\mathrm{Rep}(B)\) and full exceptional collections on generalized flag varieties over \(\mathbb{Z}\)}, arXiv:2407.13653 (2024).
+
+\bibitem[Wey03]{Wey03} J. Weyman, \emph{Cohomology of Vector Bundles and Syzygies}, Cambridge Tracts in Math. \textbf{149}, Cambridge Univ. Press, 2003.
+
+\end{thebibliography}
+
+\end{document}

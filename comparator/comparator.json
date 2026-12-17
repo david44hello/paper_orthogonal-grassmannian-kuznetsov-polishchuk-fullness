@@ -1,0 +1,38 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "KPOrth",
+  "definition_names": [],
+  "theorem_names": [
+    "KPOrth.lemma_2_3_chirality",
+    "KPOrth.sec_2_3_relative_chirality",
+    "KPOrth.sec_2_4_two_a_bounds",
+    "KPOrth.block_param_identities",
+    "KPOrth.sec_4_3_wt_bounds",
+    "KPOrth.eq_2_6_top_union",
+    "KPOrth.eq_2_7_top_twist",
+    "KPOrth.cor_5_7_twist_inclusion",
+    "KPOrth.prop_4_2_twist_inclusions",
+    "KPOrth.eq_3_4_purity_margin",
+    "KPOrth.thm_1_1_top_tail_margin",
+    "KPOrth.lemma_3_1_collision",
+    "KPOrth.lemma_3_4_bbw_core",
+    "KPOrth.thm_4_1_2_endpoints",
+    "KPOrth.thm_4_1_3_collision",
+    "KPOrth.thm_4_1_3_boundary_sort",
+    "KPOrth.prop_5_1_no_invariant_two_form",
+    "KPOrth.lemma_5_4_weight_bounds",
+    "KPOrth.thm_5_6_case1",
+    "KPOrth.thm_5_6_koszul_params",
+    "KPOrth.thm_5_6_lyapunov",
+    "KPOrth.thm_5_6_case2_range",
+    "KPOrth.thm_5_6_elimination",
+    "KPOrth.sec_6_twist_closed",
+    "KPOrth.thm_1_2_final_step"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
