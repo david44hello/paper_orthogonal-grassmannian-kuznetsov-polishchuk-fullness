@@ -1,0 +1,222 @@
+version: v0.4
+project:
+  name: >-
+    Orthogonal Grassmannian Kuznetsov-Polishchuk Combinatorial Cores: Uniform Type B/D BBW Purity Uniqueness and Koszul-Lyapunov Decrease (2 compared combinatorial theorems)
+  description: >-
+    Two combinatorial core theorems in RegistryChallenge.lean formalizing key
+    representation-theoretic and combinatorial mechanisms of version 1 of the paper on
+    Kuznetsov-Polishchuk exceptional collections for non-maximal orthogonal Grassmannians
+    OGr(k, V) (types B_n and D_n), proved from pure Mathlib v4.37.1 and Lean's three standard
+    axioms (propext, Classical.choice, Quot.sound) with zero custom Lean axioms and no
+    geometric context structures, under their stated combinatorial hypotheses
+    (lemma34_orthBBW_uniqueness assumes the paper-derived tensor-product lower bound
+    gamma_{t-1} >= twoA - 2w; koszulBBW_and_lyapunov has zero own-paper premises). The two
+    compared theorems are: (1) Orthogonal BBW uniqueness in the proof of Lemma 3.4
+    (KPOrth.BBW.lemma34_orthBBW_uniqueness), proving uniformly across types B_n and D_n
+    (integer and half-integer spinor weights) for t >= 1, l' >= 0, twoA >= 0, w >= 0 under the
+    strict orthogonal purity margin (3.4), dominant mu_hat = ((twoA)^t, mu) with |mu_j| <= twoA,
+    and zeta = (gamma, eta) with gamma antitone, gamma_{t-1} >= twoA - 2w, and eta dominant
+    with |eta_j| <= twoA, that orthBBW isTypeD zeta = some (mu_hat, d) forces zeta = mu_hat
+    and d = 0; and (2) Theorem 5.6 Case 2 surviving-term GL_{k-1}-BBW bounds, target recovery,
+    and strict Lyapunov decrease (KPOrth.Fullness.koszulBBW_and_lyapunov), proving on the
+    admissible domain 1 <= t < k, t + k + 2 <= N, beta : Fin t -> Nat antitone with
+    beta i <= kpWidth N k t, 1 <= d <= t, and j' + 2r <= koszulB k beta d that every surviving
+    term glBBW (koszulGLWeight ...) = some (w_out, l) of the pushed-forward rank-2 Koszul
+    complex yields an antitone Young diagram gamma, satisfies the exact height and width bounds
+    for j' = 0 and j' >= 1, recovers gamma = beta at (r, j') = (0, d), and strictly decreases
+    the quadratic Lyapunov functional L(beta, j) on every other surviving pair (r, j') != (0, d)
+    with 1 <= j' <= t + 2. The full KPOrth library remains a partial formalization: the headline
+    geometric statements (Theorem 1.1, Theorem 1.2, Corollary 1.3), coordinate-fiber Proposition
+    5.1 (whose P2EquivHom.on_Q_part encodes the Levi two-scalar normal form), and intermediate
+    geometric reductions (Propositions 4.2, 4.3, Theorem 5.6 elimination, Corollary 5.7) remain
+    in KPOrth and are omitted from the RegistryChallenge.lean comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AG, math.RT]
+  msc2020: [14F08, 14M15, 14M17, 18G80]
+sources:
+- title: "Kuznetsov-Polishchuk's (2016) Conjectures Hold for All Non-Maximal Orthogonal Grassmannians"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25325288
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25325288
+  relationship: formalizes
+  note: >-
+    Preprint, version 1 (version DOI 10.5281/zenodo.25325288; concept DOI
+    10.5281/zenodo.25325286). This entry compares two combinatorial core theorems
+    (orthogonal BBW uniqueness in Lemma 3.4, taking the paper-derived tensor-product lower bound
+    gamma_{t-1} >= twoA - 2w, and the Case 2 surviving-term Koszul-BBW and strict Lyapunov
+    decrease theorem in Theorem 5.6, with zero own-paper premises). The headline geometric
+    theorems (Theorem 1.1, Theorem 1.2, Corollary 1.3) remain conditional on typed geometric
+    context hypotheses (including steps of this paper's own proof) in KPOrth and are not
+    compared in this entry.
+- title: "Exceptional collections on isotropic Grassmannians"
+  authors: [A. Kuznetsov, A. Polishchuk]
+  id: 10.4171/JEMS/592
+  type: paper
+  location: https://doi.org/10.4171/JEMS/592
+  relationship: background
+  note: >-
+    J. Eur. Math. Soc. 18 (2016), 507-574, arXiv:1110.5607. Source of Conjectures 1.6 and 1.9
+    and the Kuznetsov-Polishchuk block definitions.
+- title: "Homogeneous vector bundles"
+  authors: [R. Bott]
+  id: 10.2307/1969996
+  type: paper
+  location: https://doi.org/10.2307/1969996
+  relationship: background
+  note: >-
+    Ann. of Math. (2) 66 (1957), 203-248. Classical Borel-Bott-Weil theorem underlying the
+    combinatorial glBBW and orthBBW operators.
+- title: "Exceptional collections for Grassmannians of isotropic lines"
+  authors: [A. Kuznetsov]
+  id: 10.1112/plms/pdm056
+  type: paper
+  location: https://doi.org/10.1112/plms/pdm056
+  relationship: background
+  note: >-
+    Proc. Lond. Math. Soc. (3) 97 (2008), 155-182, arXiv:math/0512013. Background reference for
+    single-parity Clifford filtrations.
+- title: "On the derived categories of coherent sheaves on some homogeneous spaces"
+  authors: [M. M. Kapranov]
+  id: 10.1007/BF01393994
+  type: paper
+  location: https://doi.org/10.1007/BF01393994
+  relationship: background
+  note: >-
+    Invent. Math. 92 (1988), 479-508. Background reference for smooth quadrics and ordinary
+    Grassmannians.
+- title: "Some remarks on the derived categories of coherent sheaves on homogeneous spaces"
+  authors: [A. Samokhin]
+  id: 10.1112/jlms/jdm048
+  type: paper
+  location: https://doi.org/10.1112/jlms/jdm048
+  relationship: background
+  note: >-
+    J. Lond. Math. Soc. (2) 76 (2007), no. 1, 122-134. Background reference for homogeneous
+    fibrations.
+- title: "Remarks on generators and dimensions of triangulated categories"
+  authors: [D. Orlov]
+  id: "arXiv:0804.1163"
+  type: paper
+  relationship: background
+  note: >-
+    Mosc. Math. J. 9 (2009), no. 1, 153-159. Background reference for generation by ample line
+    bundles in the non-compared library Theorem 1.2 context.
+- title: "Secondary staircase complexes on isotropic Grassmannians"
+  authors: [A. Novikov]
+  id: "arXiv:2412.02914"
+  type: paper
+  relationship: background
+  note: >-
+    Preprint (2024). Background reference for symplectic secondary staircase complexes.
+- title: "Full exceptional collections on the isotropic Grassmannians"
+  authors: [L. Guseva, A. Novikov]
+  id: "arXiv:2505.13005"
+  type: paper
+  relationship: background
+  note: >-
+    Preprint (2025). Background reference for symplectic Fourier-Mukai duals and fullness.
+related_formalizations: []
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Orthogonal Grassmannian Kuznetsov-Polishchuk Combinatorial Cores: Uniform Type B/D BBW Purity Uniqueness and Koszul-Lyapunov Decrease (2 compared combinatorial theorems)
+  abstract: >-
+    Lean 4 proofs of two combinatorial core theorems from version 1 of the paper on
+    Kuznetsov-Polishchuk exceptional collections for non-maximal orthogonal Grassmannians
+    OGr(k, V), proved from pure Mathlib v4.37.1 and Lean's three standard axioms (propext,
+    Classical.choice, Quot.sound) with zero custom Lean axioms and no geometric context
+    structures: (1) orthogonal BBW uniqueness in the proof of Lemma 3.4 (uniformly across types
+    B_n and D_n under the strict purity margin (3.4), dominance, |mu_j|, |eta_j| <= twoA, and
+    the paper-derived tensor-product lower bound gamma_{t-1} >= twoA - 2w), and (2) the Theorem
+    5.6 Case 2 surviving-term GL_{k-1}-BBW bounds, target recovery, and strict decrease of the
+    quadratic Lyapunov functional L(beta, j) on the admissible domain (zero own-paper premises).
+    The full KPOrth library is a partial formalization: the headline geometric theorems (Theorem
+    1.1, Theorem 1.2, Corollary 1.3) remain conditional on typed geometric context hypotheses
+    (including steps of this paper's own proof not formalized in Lean) and are omitted from
+    RegistryChallenge.lean.
+status:
+  scope: >-
+    Partial formalization of the paper. Two combinatorial core theorems
+    (KPOrth.BBW.lemma34_orthBBW_uniqueness and KPOrth.Fullness.koszulBBW_and_lyapunov) are
+    compared in RegistryChallenge.lean / comparator.json and proved from pure Mathlib v4.37.1
+    with zero custom axioms and no geometric context structures (lemma34_orthBBW_uniqueness
+    assumes the paper-derived tensor-product lower bound gamma_{t-1} >= twoA - 2w;
+    koszulBBW_and_lyapunov has zero own-paper premises; the solution library KPOrth has zero
+    sorry; RegistryChallenge.lean holds two intentional sorry proof placeholders for Comparator).
+    The headline geometric theorems (Theorem 1.1, Theorem 1.2, Corollary 1.3), coordinate-fiber
+    Proposition 5.1 (where P2EquivHom.on_Q_part encodes the Levi two-scalar normal form), and
+    intermediate geometric reductions (Propositions 4.2, 4.3, Theorem 5.6 elimination, Corollary
+    5.7) remain in KPOrth and are omitted from the Comparator comparison. CLAIM_MAP.tsv lists
+    all 129 audited declarations.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    This entry compares only two combinatorial core theorems: orthogonal BBW uniqueness in
+    Lemma 3.4 (which assumes the paper-derived tensor-product lower bound gamma_{t-1} >= twoA - 2w,
+    alongside dominance and |mu_j|, |eta_j| <= twoA, without formalizing geometric direct-summand
+    multiplicity one) and the Case 2 surviving-term Koszul-BBW bounds, target recovery, and
+    strict Lyapunov decrease of Theorem 5.6 (zero own-paper premises; restricted to admissible
+    parameters and surviving terms glBBW (...) = some (w_out, l); Case 1 decrease and
+    distinguished-term regularity are proved separately in LyapunovElimination.lean). All
+    geometric headline theorems (Theorem 1.1, Theorem 1.2, Corollary 1.3) are omitted from the
+    comparison because in KPOrth they depend on typed context structures (KPPurityContext,
+    Section4CliffordContext, Section5ElimContext, Theorem12FullnessContext,
+    SpinFibrationSODContext) packaging cited theorems ([Bot57], [KP16], [Kuz08], [Kap88],
+    [Sam07], [Orl09]) together with steps of this paper's own geometric proof (filtration
+    isolation, decreasing outer-size steps, diagonal Ext dimensions, Koszul/Clifford pushforward
+    realizations, and Lemma 5.4 membership/extraction conclusions) not formalized in Lean.
+    Furthermore, in the non-compared library files: P2EquivHom.on_Q_part encodes the Levi
+    two-scalar normal form on coordinate fiber models; SpinGroupScheme is an intertwining closed
+    subgroup of SL_d x SO(V, Q) without a Lean proof identifying it as the classical Spin double
+    cover; KPPurityContext, Section4CliffordContext, Section5ElimContext, and
+    Theorem12FullnessContext operate on abstract categories; SpinFibrationSODContext carries
+    (S : Scheme) and (fib : AssociatedFibrationData S) as phantom parameters over abstract
+    DS, DY, DF, Pt with arbitrary M and fiber_full passed as a field; and
+    corollary13_partial_flag_full_exceptional is an abstract positive-length categorical tower
+    induction not bound to OFlScheme. Expository Remark 1.4 is not formalized. WHAT_TO_READ.md
+    has the details.
+review:
+  status: machine-checked
+  reviewers: []
+  notes: "Checked by the Lean 4.37.1 kernel, nanoda, lake comparator (against RegistryChallenge.lean), PrintAxioms.lean, and ./scripts/check.sh."
+alignment:
+  namespace: KPOrth
+  statements:
+  - source: "Lemma 3.4 (Orthogonal BBW uniqueness step under the strict purity margin (3.4)): uniformly across types B_n and D_n (integer and half-integer spinor weights), for t >= 1, l' >= 0, twoA >= 0, w >= 0 with 2w + 2 <= 2*twoA + 4*l' + (0 or 2), dominant mu_hat = ((twoA)^t, mu) with |mu_j| <= twoA, and zeta = (gamma, eta) with gamma antitone of length t, paper-derived tensor-product lower bound gamma_{t-1} >= twoA - 2w, and eta dominant with |eta_j| <= twoA, orthBBW isTypeD zeta = some (mu_hat, d) forces zeta = mu_hat and d = 0."
+    lean: KPOrth.BBW.lemma34_orthBBW_uniqueness
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5.6 Case 2 core (Surviving-term GL_{k-1}-BBW bounds, target recovery, and strict Lyapunov decrease): on the admissible domain 1 <= t < k, t + k + 2 <= N, beta : Fin t -> Nat antitone with beta i <= kpWidth N k t, 1 <= d <= t, and j' + 2r <= koszulB k beta d (zero own-paper premises), every surviving term glBBW (koszulGLWeight htk beta d hd1 hdt r j') = some (w_out, l) yields an antitone Young diagram gamma (with w_out i = 2 * gamma i for i < t and 0 for i >= t), satisfies gamma i <= w_t + 1 for j' = 0 and gamma i <= w_t for j' >= 1, recovers gamma = beta at (0, d), and strictly decreases the quadratic Lyapunov functional L(gamma, j') <= L(beta, d) - 1 on every other surviving pair (r, j') != (0, d) with 1 <= j' <= t + 2."
+    lean: KPOrth.Fullness.koszulBBW_and_lyapunov
+    module: RegistryChallenge
+    status: proved
