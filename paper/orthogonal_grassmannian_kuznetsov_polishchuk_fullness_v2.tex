@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,mathrsfs}
 \usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
 
 \hypersetup{
@@ -31,16 +32,22 @@
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25325288}{December 17, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/HQNAS.EJVEL}{mathpreprints.org/HQNAS.EJVEL}
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
 Let \(V\) be a finite-dimensional vector space equipped with a non-degenerate symmetric bilinear form over an algebraically closed field \(\Bbbk\) of characteristic zero, and let \(X = \mathrm{OGr}(k, V)\) be a non-maximal orthogonal Grassmannian (\(1 \le k \le n - 1\) for \(\dim V = 2n + 1\), type \(B_n\); \(1 \le k \le n - 2\) for \(\dim V = 2n\), type \(D_n\)). We prove that the Kuznetsov--Polishchuk exceptional collection in the bounded derived category \(D^b(\mathrm{OGr}(k, V))\) is \textbf{pure} (every exceptional object is a \(\mathrm{Spin}(V)\)-equivariant vector bundle, and every block is strong) and \textbf{full}. Together with Kuznetsov--Polishchuk's verification for maximal isotropic Grassmannians and Guseva--Novikov's recent theorem for symplectic Grassmannians, purity completely resolves Conjecture 1.9 of Kuznetsov--Polishchuk (2016) for all classical simple algebraic groups and all maximal parabolic subgroups, while fullness resolves Conjecture 1.6 of Kuznetsov--Polishchuk (2016) for every non-maximal orthogonal Grassmannian of types \(B_n\) and \(D_n\) and yields full exceptional collections of equivariant vector bundles on all partial orthogonal flag varieties whose maximal isotropic dimension satisfies the same bound.
 
-Whereas the symplectic secondary staircase complexes of Novikov and Guseva--Novikov provably do not exist on \(\mathrm{OGr}(2, V)\) (the required \(P_2\)-equivariant differentials vanish because the invariant bilinear form lies in \(S^2 V^\vee\) rather than \(\Lambda^2 V^\vee\)), we overcome this obstruction via three interlocking orthogonal mechanisms: (1) an explicit Fourier--Mukai vector-bundle realization of dual exceptional objects with uniform type \(B_n/D_n\) chirality duality and strictly positive Borel--Bott--Weil purity margin; (2) an orthogonal Clifford-staircase filtration on \(\mathrm{OFl}(m, m+1; V) \to \mathrm{OGr}(m, V)\) derived from Kuznetsov's single-parity Clifford filtrations, which skips the unique leaking cohomology term by parity and handles all matched-parity blocks; and (3) an interlocking Koszul--Clifford triangulated elimination combining the exact Koszul complexes \(E_b^\bullet\) of \(0 \to \mathcal{U}_2 \to \mathcal{Q}_{N-2}^\vee \to \mathcal{S}_{N-4} \to 0\) on \(\mathrm{OGr}(2, V)\) pushed forward along \(\mathrm{OFl}(2, k; V)\) with the single-parity Clifford filtrations on \(\mathrm{OFl}(1, k; V)\), governed by an explicit strictly decreasing Lyapunov functional \(L(\beta, j) = \sum_{i=1}^t 2(t+1-i)\beta_i - \max(0, t+1-j)^2\). Elementary steps of the proofs are verified in Lean.\footnotemark
+Whereas the symplectic secondary staircase complexes of Novikov and Guseva--Novikov provably do not exist on \(\mathrm{OGr}(2, V)\) (the required \(P_2\)-equivariant differentials vanish because the invariant bilinear form lies in \(S^2 V^\vee\) rather than \(\Lambda^2 V^\vee\)), we overcome this obstruction via three interlocking orthogonal mechanisms: (1) an explicit Fourier--Mukai vector-bundle realization of dual exceptional objects with uniform type \(B_n/D_n\) chirality duality and strictly positive Borel--Bott--Weil purity margin; (2) an orthogonal Clifford-staircase filtration on \(\mathrm{OFl}(m, m+1; V) \to \mathrm{OGr}(m, V)\) derived from Kuznetsov's single-parity Clifford filtrations, which skips the unique leaking cohomology term by parity and handles all matched-parity blocks; and (3) an interlocking Koszul--Clifford triangulated elimination combining the exact Koszul complexes \(E_b^\bullet\) of \(0 \to \mathcal{U}_2 \to \mathcal{Q}_{N-2}^\vee \to \mathcal{S}_{N-4} \to 0\) on \(\mathrm{OGr}(2, V)\) pushed forward along \(\mathrm{OFl}(2, k; V)\) with the single-parity Clifford filtrations on \(\mathrm{OFl}(1, k; V)\), governed by an explicit strictly decreasing Lyapunov functional \(L(\beta, j) = \sum_{i=1}^t 2(t+1-i)\beta_i - \max(0, t+1-j)^2\).\footnotemark[2]
 \end{abstract}
-\footnotetext{Selected proof steps are verified in Lean 4; the geometric statements of Theorems 1.1 and 1.2 and Corollary 1.3 remain outside the formalization. We checked the proofs with lake comparator using nanoda 0.4.32. We prove in Lean 4 the purity margin (3.4), block weight inclusions, selected weight calculations in Sections 3--5, the invariant-form step of Proposition 5.1 and the Lyapunov decrease in Theorem 5.6. The abstract elimination in Theorem 5.6, the induction on generators in Section 6 and the final categorical step of Theorem 1.2 use explicit hypotheses drawn from the geometric arguments. Lean source: \url{https://github.com/david44hello/paper_orthogonal-grassmannian-kuznetsov-polishchuk-fullness/tree/v1/lean}}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/HQNAS.EJVEL}{mathpreprints.org/HQNAS.EJVEL} and \href{https://github.com/david44hello/paper_orthogonal-grassmannian-kuznetsov-polishchuk-fullness/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-17, 22:00 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25325288}{doi:10.5281/zenodo.25325288} (latest \href{https://doi.org/10.5281/zenodo.25325286}{25325286}) \textperiodcentered{} \href{https://github.com/david44hello/paper_orthogonal-grassmannian-kuznetsov-polishchuk-fullness/tree/v1}{GitHub v1}
+\item \textbf{2026-12-27, 09:30 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25680559}{doi:10.5281/zenodo.25680559} (latest \href{https://doi.org/10.5281/zenodo.25325286}{25325286}) \textperiodcentered{} \href{https://github.com/david44hello/paper_orthogonal-grassmannian-kuznetsov-polishchuk-fullness/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright\urlstyle{same}\mathchardef\UrlBigBreakPenalty=10000 Lean source link (when available):\\\url{https://github.com/david44hello/paper_orthogonal-grassmannian-kuznetsov-polishchuk-fullness/tree/main/lean}}
+\setcounter{footnote}{2}
 
 \section{\texorpdfstring{Introduction}{Introduction}}
 

@@ -1,40 +1,31 @@
 # Kuznetsov–Polishchuk's (2016) Conjectures Hold for All Non-Maximal Orthogonal Grassmannians
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
+**Version:** `v2` (2026-12-27)  
+**Permanent record:** https://mathpreprints.org/HQNAS.EJVEL  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25680559  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25325286
 
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Kuznetsov–Polishchuk's (2016) Conjectures Hold for All Non-Maximal Orthogonal Grassmannians*.
+## Abstract
 
-## Summary
+Let V be a finite-dimensional vector space equipped with a non-degenerate symmetric bilinear form over an algebraically closed field of characteristic zero, and let X = OGr(k, V) be a non-maximal orthogonal Grassmannian (1 ≤ k ≤ n − 1 for dim V = 2n + 1, type B_n; 1 ≤ k ≤ n − 2 for dim V = 2n, type D_n). We prove that the Kuznetsov–Polishchuk exceptional collection in the bounded derived category D^b(OGr(k, V)) is pure (every exceptional object is a Spin(V)-equivariant vector bundle, and every block is strong) and full. Together with Kuznetsov–Polishchuk's verification for maximal isotropic Grassmannians and Guseva–Novikov's recent theorem for symplectic Grassmannians, purity completely resolves Conjecture 1.9 of Kuznetsov–Polishchuk (2016) for all classical simple algebraic groups and all maximal parabolic subgroups, while fullness resolves Conjecture 1.6 of Kuznetsov–Polishchuk (2016) for every non-maximal orthogonal Grassmannian of types B_n and D_n and yields full exceptional collections of equivariant vector bundles on all partial orthogonal flag varieties whose maximal isotropic dimension satisfies the same bound.
 
-Let `V` be a finite-dimensional vector space equipped with a non-degenerate symmetric bilinear form over an algebraically closed field `k` of characteristic zero, and let `X = OGr(k, V)` be a non-maximal orthogonal Grassmannian (`1 ≤ k ≤ n − 1` for `dim V = 2n + 1`, type `B_n`; `1 ≤ k ≤ n − 2` for `dim V = 2n`, type `D_n`). We prove that the Kuznetsov–Polishchuk exceptional collection in the bounded derived category `D^b(OGr(k, V))` is pure (every exceptional object is a `Spin(V)`-equivariant vector bundle, and every block is strong) and full. Together with Kuznetsov–Polishchuk's verification for maximal isotropic Grassmannians and Guseva–Novikov's recent theorem for symplectic Grassmannians, purity resolves Conjecture 1.9 of Kuznetsov–Polishchuk (2016) for all classical simple algebraic groups and all maximal parabolic subgroups, while fullness resolves Conjecture 1.6 for every non-maximal orthogonal Grassmannian of types `B_n` and `D_n` and yields full exceptional collections of equivariant vector bundles on all partial orthogonal flag varieties whose maximal isotropic dimension satisfies the same bound.
+Whereas the symplectic secondary staircase complexes of Novikov and Guseva–Novikov provably do not exist on OGr(2, V) (the required P_2-equivariant differentials vanish because the invariant bilinear form lies in S²V^∨ rather than Λ²V^∨), we overcome this obstruction via three interlocking orthogonal mechanisms: (1) an explicit Fourier–Mukai vector-bundle realization of dual exceptional objects with uniform type B_n/D_n chirality duality and strictly positive Borel–Bott–Weil purity margin; (2) an orthogonal Clifford-staircase filtration on OFl(m, m+1; V) → OGr(m, V) derived from Kuznetsov's single-parity Clifford filtrations, which skips the unique leaking cohomology term by parity and handles all matched-parity blocks; and (3) an interlocking Koszul–Clifford triangulated elimination combining the exact Koszul complexes E_b^• of 0 → U_2 → Q_{N−2}^∨ → S_{N−4} → 0 on OGr(2, V) pushed forward along OFl(2, k; V) with the single-parity Clifford filtrations on OFl(1, k; V), governed by an explicit strictly decreasing Lyapunov functional L(β, j) = Σ_{i=1}^t 2(t+1−i)β_i − max(0, t+1−j)².
 
-## Repository Contents
+## Lean 4 Verification
 
-| Path | Description |
-| --- | --- |
-| `paper/orthogonal_grassmannian_kuznetsov_polishchuk_fullness_v1.pdf` | Frozen `v1` manuscript PDF (28 pages) |
-| `paper/orthogonal_grassmannian_kuznetsov_polishchuk_fullness.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`KPOrth`, `25` mapped declarations across `14` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+Lean source link (when available): https://github.com/david44hello/paper_orthogonal-grassmannian-kuznetsov-polishchuk-fullness/tree/main/lean
 
-## Lean 4 Verification Scope
+## Contents
 
-- **Scope (`25` mapped declarations: `22` proved directly and `3` proved given explicit geometric hypotheses, `0` custom axioms; sheaf-level geometry of Theorems 1.1, 1.2, and Corollary 1.3 remains in paper):** We verify in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`), checked with `lake comparator` using `nanoda 0.4.32`, selected steps of the purity and fullness proofs: the type-`D` chirality cancellation sign identities; the block parameters, generating weights, and inclusions of (2.6), (2.7), Proposition 4.2, and Corollary 5.7; the purity margin (3.4); selected weight calculations in Sections 3–5; the invariant-form step of Proposition 5.1; and the strict decrease of the Lyapunov functional in Theorem 5.6. The abstract elimination in Theorem 5.6, the interlocking induction on generators in Section 6, and the final categorical step of Theorem 1.2 in any pretriangulated category are proved from explicit hypotheses abstracting the paper's geometric steps. The geometric statements of Theorems 1.1 and 1.2 and Corollary 1.3 (derived categories of coherent sheaves, equivariant vector bundles and pushforwards, Borel–Weil–Bott, and Kuznetsov's Clifford filtrations) remain outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+- `paper/orthogonal_grassmannian_kuznetsov_polishchuk_fullness_v2.pdf`: the paper (v2, 28 pages).
+- `paper/orthogonal_grassmannian_kuznetsov_polishchuk_fullness_v2.tex`: its LaTeX source.
+- `lean/` and `comparator/`: the Lean 4 formalization.
+- `SHA256SUMS`: checksums of the files.
 
-## How to Verify
-
-From the repository root:
-
-```bash
-sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
-(cd lean && bash scripts/check.sh)
-```
-
-For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
+Earlier versions remain available at their tags.
 
 ## License
 
-- Manuscript (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- Lean 4 formalization companion, comparator configuration, and repository documentation (`lean/`, `comparator/`, and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
+- The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0.
